@@ -21,7 +21,10 @@ pack core
   .claude/skills/diagrams/
   .claude/skills/implementation/
   .claude/skills/project-profile/
+  .claude/skills/plan-task/
   .claude/skills/project-scan/
+  .claude/skills/review-change/
+  .claude/skills/run-plan/
   .claude/skills/session-retro/
   .claude/skills/task-plans/
   .claude/skills/tdd/

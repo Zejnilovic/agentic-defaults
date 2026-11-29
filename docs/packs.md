@@ -8,7 +8,7 @@ The kit comes in packs, so a project gets only the frameworks it uses. Fewer age
 
 | Pack | Contents | Requires |
 |---|---|---|
-| `core` | The working agreement, `.local_context/`, the analyst, architect, developer, tester, reviewer, security reviewer and documenter, the skills they use, and `session-retro` | |
+| `core` | The working agreement, `.local_context/`, the analyst, architect, developer, tester, reviewer, security reviewer and documenter, the skills they use, the `plan-task`, `run-plan` and `review-change` commands, and `session-retro` | |
 | `research` | The research collector and the researcher, and the `research` skill | `core` |
 | `flask` | The Flask developer and the `flask` skill | `core` |
 | `spring` | The Spring developer and the `spring` skill | `core` |

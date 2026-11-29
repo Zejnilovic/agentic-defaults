@@ -4,6 +4,10 @@ What changed in the kit. The next version's changes are collected here; each rel
 
 Version numbers: **major** when something is renamed or removed and existing copies need manual changes, **minor** for new agents, skills or rules, **patch** for wording and fixes. Before 1.0, a minor version may also need manual changes; its notes list them under "Manual steps". A bullet can end with issue markers: `(#12)` closes #12 when the version is released, and `(ref #20, #12)` also comments on #20 and leaves it open. Each release is a git tag (`v0.1.0`), and the first line of a project's `AGENTS.md` shows which version its copy came from.
 
+## 0.6.0 (unreleased)
+
+- New skills `review-change`, `plan-task` and `run-plan`, in the core pack: commands you type (`/review-change`, `/plan-task`, `/run-plan` in Claude Code) that hand the work to the kit's agents. In the kit's eval, agents never started unless the user asked for them, from either the working agreement or a routing table; with these commands they started in all 6 runs, at 1.1 to 3.1 times the cost. (#14)
+
 ## Released
 
 - [0.5.4](https://github.com/Zejnilovic/agentic-defaults/releases/tag/v0.5.4) (2026-11-04)

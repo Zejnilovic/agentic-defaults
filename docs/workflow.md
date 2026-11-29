@@ -16,6 +16,8 @@ That produces the root `CONTEXT.md` (purpose, stack, structure, contracts, a dia
 
 Small changes need none of this: the working agreement and skills cover a normal chat. For bigger ones, give the ticket number or put your notes in `.local_context/<task>/`, and go through the roles, skipping any the task doesn't need.
 
+Three commands hand this flow to the agents: `/plan-task` with the ticket or notes (the `task-plans` skill and the architect; it stops for your review), `/run-plan` with the plan's path (the agent each step names, then the reviewer) and `/review-change` (the reviewer, plus the security reviewer when the change calls for it). Use them or name the role, because Claude Code rarely starts an agent you didn't ask for: in the kit's eval, the main conversation did the work itself in every run without one. The commands were tested in Claude Code only.
+
 ```mermaid
 flowchart TD
   ticket["Ticket"] -->|"fetched"| analyst

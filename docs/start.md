@@ -71,3 +71,5 @@ The skills use these when they're installed and fall back to git and plain searc
     ```bash
     npm install -g @mermaid-js/mermaid-cli
     ```
+
+**Fewer tokens on top of the kit.** The kit works through instructions. Tools that save tokens at another level can be added alongside it, for example [RTK](https://github.com/rtk-ai/rtk), a command-line proxy that shortens command output, and [caveman](https://github.com/JuliusBrussee/caveman), a skill and local proxy for shorter answers and smaller tool output. The kit neither needs nor configures them, and its eval hasn't measured them with it. A terse-output rule in `AGENTS.md` alone didn't shorten the agents' output ([#1](https://github.com/Zejnilovic/agentic-defaults/issues/1)), so the kit leaves output style to tools like these.

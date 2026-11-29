@@ -20,6 +20,9 @@ Skills are practices: how the work is done. They load only when a task needs the
 | Skill | Use it for |
 |---|---|
 | [`task-plans`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/task-plans/SKILL.md) | Turning a ticket and notes into a local plan that carries a task from discovery to done: contract-first steps, blockers instead of stand-ins, and handing over through the ticket. |
+| [`plan-task`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/plan-task/SKILL.md) | A command (`/plan-task` in Claude Code) that plans a ticket or change with the `task-plans` skill and the architect, writes no code, and stops for your review. |
+| [`run-plan`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/run-plan/SKILL.md) | A command (`/run-plan`) that carries out a plan step by step with the agent each step names, runs each step's check, and ends with the reviewer's goal check. |
+| [`review-change`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/review-change/SKILL.md) | A command (`/review-change`) that has the reviewer, and the security reviewer when the change calls for it, review your change, and fixes nothing until you pick the findings. |
 | [`diagrams`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/diagrams/SKILL.md) | Mermaid diagrams for architecture, flows, data models and state. |
 
 ## Everyday practice
