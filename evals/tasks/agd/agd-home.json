@@ -1,0 +1,66 @@
+{
+  "id": "agd-home",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "b8855cfe89aa82ae65ffaf00bd94070cd7660283",
+  "prompt": "Add `--home`, for kits in the home folder (ref #1).\n\nPeople want some skills and agents in every project on their machine. Claude Code and similar tools read `~/.claude/`, so agd should install there too. But what lands in the home folder reaches every project, and a kit file such as `.zshenv` or `.ssh/authorized_keys` would run or give access later. So the home folder gets rules of its own.\n\nThe tests check this:\n- `--home` makes agd work on the home folder (`$HOME`), in any position: `agd --home init` and `agd init --home`. The home rules apply whenever the folder agd works on is the home folder, however it was named: `--home`, `-C ~`, `-C` with a symbolic link to it, or running in it.\n- `--home` with `-C` stops with exit code 2 and an error naming `--home`. `--home` without `HOME` set stops with exit code 2 and the error `--home needs HOME to be set`, also when no cache folder is set (`AGD_CACHE`, `XDG_CACHE_HOME`).\n- In the home folder, `agd init` without a source installs agentic-home (`https://github.com/Zejnilovic/agentic-home.git`; `AGD_HOME_SOURCE` replaces the URL), printing `Installed agentic-home <version>` as usual, and `status` reports `agentic-home <version> is installed`. A project still gets agentic-defaults, and nothing in the home folder.\n- In the home folder, every message that names an agd command to run names it with `--home`: `agd --home init` when there is no lock, `run agd --home update` in `status`, `agd --home remove ...` when a pack is in two kits. In a project they stay as they are, such as `run agd init`.\n- `agd adopt` stops in the home folder, with exit code 2 and an error mentioning `project`: it manages a copy in a project.\n- In the home folder, agd installs only under `.claude/`, and never `.claude/settings*` in any letter case (`.claude/settings.json`, `.claude/settings.local.json`, `.claude/SETTINGS.JSON`). Everything else under `.claude/` installs, including `.claude/CLAUDE.md`, `.claude/rules/`, `.claude/commands/` and a skill's own `settings.json`. A project can still have any path.\n- `init` and `add` of a kit with a file they would install outside those rules stop before writing anything, with exit code 2 and an error starting `agd: <source> isn't a home kit`. The error prints the `.agd-ignore` lines that leave those files out, each indented by two spaces as `  <source>:<pattern>`; with those lines in `~/.agd-ignore`, the same command installs the rest. An ignored file, or a file in a pack not chosen with `--with`, doesn't count.\n- A release that adds such a file to a kit already installed in the home folder doesn't stop anything: `status` and `update` print a line `skipped  <path> ...`, `update` updates the rest and leaves the file out of the home folder and the lock, and `status --check` still exits 0. Once `.agd-ignore` lists the file, `status` doesn't mention it.\n- Files already in the lock keep updating, even outside those rules, so installs made before these rules keep working.\n- Outside a git work tree, agd gives no git advice: no `Commit ...` line after `init`, no `git diff` after `update`, no `git status` after `uninstall`. Inside one, it keeps them, such as `Commit .agd.lock along with the new files.` and `Review the change with git status`.\n- In a project, `agd status` prints a line starting with `home` and spaces, then the path, for each skill or agent (`.claude/skills/`, `.claude/agents/`) it installed whose copy in the home folder differs, because the user's tools may use that copy instead. Identical copies and other files, such as `~/AGENTS.md`, get no line. The note doesn't change the exit code (also with `--check`) or the lock, and `Nothing to do.` isn't printed with it. In the home folder itself, or without `HOME`, there are no such lines, and `status` still works.\n\nDone when: tests for the above; a guide `docs/guides/home.md`, and `--home` in the usage text and `docs/reference/commands.md`; a changelog entry.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "7e6adf9b025fe844264c715095f37518acca76d1"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdHomeTest.test_home_works_on_the_home_folder_from_anywhere_in_any_position tests.test_agd.AgdHomeTest.test_the_home_folder_counts_however_it_is_named tests.test_agd.AgdHomeTest.test_a_project_keeps_its_default_source tests.test_agd.AgdHomeTest.test_home_with_another_folder_or_no_home_stops tests.test_agd.AgdHomeTest.test_commands_without_a_lock_say_how_to_start_in_home tests.test_agd.AgdHomeTest.test_adopt_stops_in_home tests.test_agd.AgdHomeTest.test_a_home_kit_installs_only_under_claude tests.test_agd.AgdHomeTest.test_everything_else_under_claude_installs_in_home tests.test_agd.AgdHomeTest.test_a_project_can_still_have_any_path tests.test_agd.AgdHomeTest.test_a_release_adding_a_file_outside_claude_skips_it tests.test_agd.AgdHomeTest.test_a_kit_with_ignored_root_files_or_only_a_harmless_pack_installs tests.test_agd.AgdHomeTest.test_adding_a_pack_with_a_root_file_stops tests.test_agd.AgdHomeTest.test_a_release_adding_a_root_file_skips_it_and_updates_the_rest tests.test_agd.AgdHomeTest.test_root_files_already_in_the_lock_keep_updating tests.test_agd.AgdHomeTest.test_a_pack_in_two_kits_is_named_with_the_home_option tests.test_agd.AgdHomeTest.test_advice_in_home_names_the_home_folder tests.test_agd.AgdHomeTest.test_no_git_advice_outside_a_git_work_tree tests.test_agd.AgdHomeTest.test_git_advice_inside_a_git_work_tree tests.test_agd.AgdHomeTest.test_status_notes_a_skill_or_agent_that_differs_from_the_home_copy tests.test_agd.AgdHomeTest.test_status_has_no_note_without_a_home_copy_or_in_home",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml",
+    "AGENTS.md"
+  ],
+  "quality": {
+    "real": "7e6adf9b025fe844264c715095f37518acca76d1",
+    "done": [
+      {
+        "path": "docs/guides/home.md"
+      },
+      {
+        "path": "bin/agd",
+        "added": "^#.*--home"
+      },
+      {
+        "path": "docs/reference/commands.md",
+        "added": "--home"
+      },
+      {
+        "path": "CHANGELOG.md"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

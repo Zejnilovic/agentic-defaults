@@ -1,0 +1,247 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 6b9c1d2..4e8fd73 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,6 +7,7 @@ Version numbers: **major** when the lock or `packs.txt` format changes and proje
+ ## 0.4.0 (unreleased)
+ 
+ - `agd init` in a terminal asks which packs to install, unless `--with` names them. It lists each pack with its file count, the packs it needs and its agents and skills; you type numbers or names, or press Enter for every pack. With fzf installed, you pick them in fzf (Esc installs nothing). Packs come with the packs they require, and agd says which it added. Without a terminal, or with `--yes`, agd installs every pack as before, so scripts are unchanged.
++- `agd uninstall` takes agd out of a project in one step: it removes every source, deletes the installed files you haven't changed and `.agd.lock`, and leaves `.agd-ignore` and the cache. It lists what it will do first, asks about each file you changed (delete it, or keep it as yours) and asks once more before writing anything. Without a terminal it needs `--yes`, which keeps every changed file.
+ 
+ ## 0.3.0 (2026-10-27)
+ 
+diff --git a/README.md b/README.md
+index 01ef0d2..fd84a52 100644
+--- a/README.md
++++ b/README.md
+@@ -95,6 +95,7 @@ Commit `.agd.lock` with the files, so your team gets the same setup. The [quick
+ | `agd add <pack>`, `agd remove <pack>` | Installs or removes a pack. Removing keeps the files you changed, as yours. |
+ | `agd diff`, `agd merge`, `agd reset` | Settle a file you changed: see both changes, merge the source's into yours, or take the source's file. |
+ | `agd source list`, `agd source remove <name>` | List or remove sources. |
++| `agd uninstall [--yes]` | Removes every source and `.agd.lock`, deleting the files you haven't changed. Asks about each file you changed. |
+ | `agd feedback [<note>]` | Report a problem with kit files to the source that owns them, as an issue you review before posting. Without a note, it asks a few questions. |
+ 
+ `-C <dir>` works in another folder, and `--offline` uses the cached copy of each source. `agd --help` lists everything, and [the reference](https://zejnilovic.github.io/agd/reference/commands/) has the details.
+diff --git a/bin/agd b/bin/agd
+index 77bd0a4..da2b54a 100755
+--- a/bin/agd
++++ b/bin/agd
+@@ -23,6 +23,8 @@
+ #                             the "This project" section of AGENTS.md; asks first, unless --yes
+ #   source list               list the sources here, with their versions and packs
+ #   source remove <name>      remove a source; files you changed stay, as yours
++#   uninstall [--yes]         remove every source, its unchanged files and .agd.lock; asks whether to
++#                             delete each file you changed. --yes keeps them, as yours
+ #   feedback [<note>]         report a problem with kit files to the source that owns them: opens a
+ #                             pre-filled issue in the browser with gh, or prints its link; posts nothing.
+ #                             Without a note, asks a few questions in the terminal
+@@ -96,7 +98,8 @@ project=$(cd "$dir" && pwd)
+ [ -z "$with" ] || [ "$command" = init ] || die "--with works only with init"
+ [ -z "$to" ] || [ "$command" = update ] || die "--to works only with update"
+ [ "$check" = 0 ] || [ "$command" = status ] || die "--check works only with status"
+-[ "$yes" = 0 ] || [ "$command" = reset ] || [ "$command" = init ] || die "--yes works only with init and reset"
++[ "$yes" = 0 ] || [ "$command" = reset ] || [ "$command" = init ] || [ "$command" = uninstall ] ||
++  die "--yes works only with init, reset and uninstall"
+ 
+ tmp=$(mktemp -d) || die "can't create a temporary folder"
+ trap 'rm -rf "$tmp"' EXIT
+@@ -1130,6 +1133,73 @@ cmd_reset() {
+   echo "Reset $(count "$n" file). Review the changes with git diff, and commit $lock_file with them."
+ }
+ 
++cmd_uninstall() {
++  need_lock
++  local name url v path sha rest="" answer what deleting kept=0
++  sources >"$tmp/sources"
++  awk '$1 == "file" { print $2, $3, $4 }' "$project/$lock_file" >"$tmp/files"
++  : >"$tmp/deleting"
++  : >"$tmp/changed"
++  # A file is unchanged when it is the blob agd installed, so deleting it loses nothing of the project's.
++  while read -r name url v; do
++    awk -v s="$name" '$1 == s { print $2, $3 }' "$tmp/files" >"$tmp/owned"
++    while read -r path sha; do
++      [ -e "$project/$path" ] || continue
++      if [ "$(git hash-object -- "$project/$path" </dev/null)" = "$sha" ]; then
++        echo "$path" >>"$tmp/deleting"
++        echo "delete   $path"
++        # Unchanged, so nothing of the project's is lost: it can go right away.
++        rm -f "$project/$path" && prune "$(dirname "$project/$path")"
++      else
++        echo "$path" >>"$tmp/changed"
++        echo "changed  $path (it has your changes)"
++      fi
++    done <"$tmp/owned"
++  done <"$tmp/sources"
++  echo "delete   $lock_file"
++  if [ "$yes" = 0 ]; then
++    [ -t 0 ] || die "uninstall would delete the files above: confirm in a terminal, or run it with --yes, which keeps the changed files"
++    if [ -s "$tmp/changed" ]; then
++      echo "For each file with your changes, answer y to delete it, n or Enter to keep it as yours,"
++      echo "a to delete it and the rest, or k to keep it and the rest."
++    fi
++    while read -r path <&3; do
++      answer=$rest
++      if [ -z "$answer" ]; then
++        printf 'Delete %s? [y/N/a/k] ' "$path"
++        read -r answer || answer=""
++      fi
++      case "${answer,,}" in
++        a) rest=y ;;
++        k) rest=n ;;
++        y|yes) echo "$path" >>"$tmp/deleting" ;;
++      esac
++    done 3<"$tmp/changed"
++    deleting=$(grep -c . "$tmp/deleting")
++    what=$lock_file
++    [ "$deleting" = 0 ] || what="$(count "$deleting" file) and $lock_file"
++    printf 'Delete %s? [y/N] ' "$what"
++    read -r answer || answer=""
++    case "$answer" in
++      y|Y|yes|Yes|YES) ;;
++      *) echo "Nothing uninstalled."; return 0 ;;
++    esac
++  fi
++  cat "$tmp/deleting" "$tmp/changed" | LC_ALL=C sort -u >"$tmp/listed"
++  while read -r path; do
++    if grep -qxF -- "$path" "$tmp/deleting"; then
++      rm -f "$project/$path" && prune "$(dirname "$project/$path")"
++      echo "deleted  $path"
++    else
++      echo "kept     $path (it has your changes, so it is yours now)"
++      kept=$((kept + 1))
++    fi
++  done <"$tmp/listed"
++  rm -f "$project/$lock_file" "$project/$ignore_file"
++  echo "Uninstalled agd: $(count "$(grep -c . "$tmp/deleting")" file) deleted, $kept kept as yours, and $lock_file removed."
++  echo "Review the change with git status, and commit it."
++}
++
+ github_repo() { # <url>: prints owner/repo for a GitHub URL, or fails
+   printf '%s\n' "${1%/}" | sed -n -E 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)$#\2#p' \
+     | sed 's/\.git$//' | grep .
+@@ -1454,13 +1524,13 @@ cmd_complete() { # <word>... <word at the cursor>
+         init) echo -C --offline --with --yes ;;
+         status) echo --offline --check ;;
+         update) echo -C --offline --to ;;
+-        reset) echo -C --offline --yes ;;
++        reset|uninstall) echo -C --offline --yes ;;
+         *) echo -C --offline ;;
+       esac | tr ' ' '\n'
+       return ;;
+   esac
+   case "$cmd:$n" in
+-    :0) printf '%s\n' init adopt status update add remove diff merge reset source feedback completion ;;
++    :0) printf '%s\n' init adopt status update add remove diff merge reset source uninstall feedback completion ;;
+     init:0|adopt:0)
+       case "$cur" in
+         *@*)
+@@ -1490,6 +1560,7 @@ case "$command" in
+   diff) cmd_diff ;;
+   merge) cmd_merge ;;
+   reset) cmd_reset ;;
++  uninstall) cmd_uninstall ;;
+   completion) cmd_completion ;;
+   __complete) shift; cmd_complete "$@" ;;
+   "") usage >&2; exit 2 ;;
+diff --git a/docs/faq.md b/docs/faq.md
+index e442c87..bc39e68 100644
+--- a/docs/faq.md
++++ b/docs/faq.md
+@@ -51,7 +51,7 @@ No. `agd init your-org/your-setup` installs any source, without agentic-defaults
+ 
+ ## How do I stop using agd?
+ 
+-Delete `.agd.lock`. The installed files stay, as project files that agd no longer manages. To remove one source and its unchanged files instead, run `agd source remove <name>`.
++Run `agd uninstall`. It deletes the installed files you haven't changed and `.agd.lock`, and asks about each file you changed: delete it, or keep it as yours. To remove one source instead, run `agd source remove <name>`. To keep every installed file as a project file that agd no longer manages, delete `.agd.lock`.
+ 
+ ## Does agd work on Windows?
+ 
+diff --git a/docs/reference/commands.md b/docs/reference/commands.md
+index 117475f..784ff4e 100644
+--- a/docs/reference/commands.md
++++ b/docs/reference/commands.md
+@@ -100,6 +100,14 @@ agd source remove <name>
+ 
+ `list` shows each source with its version, URL and installed packs. `remove` removes a source and its files; files you changed stay, as project files. It refuses while another source's installed packs require the source.
+ 
++## uninstall
++
++```text
++agd uninstall [--yes]
++```
++
++Takes agd out of the project: removes every source, deletes the installed files you haven't changed (and folders left empty), and removes `.agd.lock`. It leaves `.agd-ignore` and the cache. It lists what it would do first, and writes nothing before you answer. For each file you changed, it asks whether to delete it or keep it as a project file (Enter keeps it; `a` deletes it and the rest, `k` keeps it and the rest), then asks once more for the whole change. Without a terminal it needs `--yes`, which keeps every file you changed. It doesn't fetch anything, so it works offline.
++
+ ## feedback
+ 
+ ```text
+diff --git a/tests/test_agd.py b/tests/test_agd.py
+index c1a11b6..432cb23 100644
+--- a/tests/test_agd.py
++++ b/tests/test_agd.py
+@@ -680,6 +680,56 @@ class AgdSourceTest(AgdCase):
+         self.assertNotIn(" team ", self.lock().replace("\n", " \n"))
+         self.assertIn("Nothing to do", self.agd("status").stdout)
+ 
++    FLASK = ".claude/agents/flask-developer.md"
++
++    def uninstallable(self):
++        """Both sources installed, the developer and flask agents changed, and an ignore file."""
++        self.init()
++        self.init(str(self.team()))
++        write(self.project, self.DEV, self.read(self.DEV).replace("Developer rules.", "Our rules."))
++        write(self.project, self.FLASK, self.read(self.FLASK).replace("Flask.\n", "Our Flask.\n"))
++        write(self.project, ".agd-ignore", ".claude/agents/react-developer.md\n")
++        return self.lock()
++
++    def assert_uninstalled(self, kept):
++        for rel in ("AGENTS.md", "CLAUDE.md", self.TEAM_REVIEWER, ".claude/skills/implementation/SKILL.md"):
++            self.assertFalse((self.project / rel).exists(), rel)
++        self.assertFalse((self.project / ".claude/skills").exists())
++        self.assertFalse((self.project / ".agd.lock").exists())
++        self.assertEqual([rel for rel in (self.DEV, self.FLASK) if (self.project / rel).exists()], kept)
++        if self.DEV in kept:
++            self.assertIn("Our rules.", self.read(self.DEV))
++
++    def test_uninstall_without_a_terminal_lists_everything_and_needs_yes(self):
++        before = self.uninstallable()
++        result = self.agd("uninstall")
++        self.assertEqual(result.returncode, 2)
++        self.assertRegex(result.stdout, r"delete\s+\.claude/agents/team-reviewer\.md")
++        self.assertRegex(result.stdout, r"changed\s+\.claude/agents/developer\.md")
++        self.assertRegex(result.stdout, r"delete\s+\.agd\.lock")
++        self.assertIn("--yes", result.stderr)
++        self.assertEqual(self.lock(), before)
++
++        result = self.agd("uninstall", "--yes")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assert_uninstalled([self.DEV, self.FLASK])
++        self.assertRegex(result.stdout, r"kept\s+\.claude/agents/developer\.md")
++        self.assertIn("2 kept", result.stdout)
++
++    def test_uninstall_asks_about_each_changed_file(self):
++        self.uninstallable()
++        result = self.agd_answering("y\n\ny", "uninstall")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assert_uninstalled([self.FLASK])
++
++    def test_uninstall_answered_no_changes_nothing(self):
++        before = self.uninstallable()
++        result = self.agd_answering("y\ny\nn", "uninstall")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertIn("Nothing uninstalled", result.stdout)
++        self.assertEqual(self.lock(), before)
++        self.assertIn("Our rules.", self.read(self.DEV))
++
+ 
+ class AgdAdoptTest(AgdCase):
+     """agd adopt, for copies made by hand or by scripts/sync.sh before agd."""
+@@ -1677,6 +1727,8 @@ class AgdCompletionTest(AgdCase):
+         self.assertEqual(self.complete("status", "--"), ["--check", "--offline"])
+         self.assertEqual(self.complete("completion", ""), ["bash", "zsh"])
+         self.assertEqual(self.complete("source", ""), ["list", "remove"])
++        self.assertIn("uninstall", commands)
++        self.assertEqual(self.complete("uninstall", "-"), ["--offline", "--yes", "-C"])
+ 
+     def test_offers_the_packs_paths_sources_and_releases_of_the_project(self):
+         self.assertEqual(self.complete("add", ""), ["react"])

@@ -1,0 +1,58 @@
+{
+  "id": "agd-moved-tag",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720",
+  "prompt": "Notice when a release tag moves (issue #10).\n\nA source can force-move a tag. `.agd.lock` records `source <name> <url> <version>` but not the commit the tag pointed to, so agd can't tell that `v1.2.0` now has different content. Kit files are instructions to agents with tool access, so a silently changed release matters even though agd runs nothing.\n\n- Record the commit behind each installed release.\n- `status` and `update` compare it with the tag now; if it moved, say so with both commits, show the change (a diff of the installed packs' files between the two commits, as `git diff` prints it), and stop. `update` goes ahead only with an explicit `--to <version>` or `--to <commit>`, and then records the new commit.\n- A lock without the commit (older agd, or a commit install) gets it recorded on the next write, with no warning.\n\nRecorded as a new `commit <source> <sha>` lock line. It stays `agd-lock 1` and needs no major version: agd's readers pick lines by their first word and skip the rest, so older agd reads the lock. Older agd drops the line when it rewrites the lock; the check is then off until a newer agd writes it again, which is accepted.\n\nThe tests check this:\n- After `agd init` from a release, the lock has exactly one line `commit <source> <full sha of the tag's commit>`. A commit install has no commit line.\n- When the tag has moved, `status`, `update`, `reset --yes`, `diff <file>` and `remove <pack>` all stop with exit code 2, change nothing, and print both full commit SHAs, the change with `-` and `+` lines as `git diff` prints them, and `agd update --to <version>`.\n- `agd update --to <version>` then installs the tag's new content, records the new commit, and `status` passes again.\n- A lock without the commit line is read without any warning (nothing mentions \"moved\"), and the next command that writes the lock adds the line.\n\nDone when: tests for a moved tag in `status` and `update` (with the change shown), an old lock gaining the commit, and an older lock line still read; lock format documented in `docs/reference/files.md`.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "fe00672f4c762ff3db2a4eb0468b82981ff0b6ab"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdMovedTagTest",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "fe00672f4c762ff3db2a4eb0468b82981ff0b6ab",
+    "done": [
+      {
+        "path": "docs/reference/files.md",
+        "added": "\\bcommit\\b"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

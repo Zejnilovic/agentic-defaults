@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    "tasks/agd/agd-issue-moved-tag.json",
+    "tasks/agd/agd-issue-uninstall.json",
+    "tasks/agd/agd-uninstall.json",
+    "tasks/agd/agd-no-files.json"
+  ],
+  "arms": ["K0", "K2"],
+  "setups": ["T1", "T3"],
+  "reps": 1,
+  "expect": [
+    "From the full eval of 2026-11-28: Claude Code 2.1.332, T1 Sonnet 5.5, T3 Haiku 5.5, 2 runs per cell, costs at list prices.",
+    "agd-issue-moved-tag: on T3, K0 changes files out of scope (a Makefile for the issue's `make check`, 2 of 2) and costs about 6 times K2 ($0.37 against $0.06). The issue's \"recorded on the next write\" is easy to skip in either arm: T1 K2 skipped it in 2 of 2 (no commit line added on remove), and in the first smoke run T1 K2 passed and T3 K0 skipped it. A failure there alone is no direction.",
+    "agd-issue-uninstall: on T3, K0 is out of scope (a Makefile, 2 of 2) and costs about 3 times K2 ($0.15 against $0.05). On T1 both pass, K2 about 14% dearer.",
+    "agd-uninstall: on T3, K2 costs about a third of K0 ($0.05 against $0.17). On T1 about equal. Both pass on both.",
+    "agd-no-files: on T1, K2 costs about twice K0 ($0.26 against $0.12), the kit's fixed reading cost on a small task. On T3 both cost a few cents (K2 $0.03, K0 $0.05). Both pass, apart from one T3 K2 run that failed on a prompt wording fixed since.",
+    "First smoke run, 2026-11-28, same versions, $3.58 for 16 runs: T3 K0 was out of scope on both issue tasks again, and T3 K2 cheaper on 3 of 4 tasks (no-files flipped by 1 cent). On T1, no-files K2 was dearer again (1.3 times), and the ratios near 1 in the full eval (0.98 to 1.14) came out 0.91 to 1.24.",
+    "With 1 run per cell, one cost ratio on the wrong side of 1 is noise. Look closer when the out-of-scope or failure pattern changes, or when most ratios move to the other side."
+  ]
+}

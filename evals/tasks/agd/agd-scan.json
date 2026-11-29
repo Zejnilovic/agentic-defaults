@@ -1,0 +1,26 @@
+{
+  "id": "agd-scan",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "990aba4c4281875dbf00761eb51a8f7332c2dda2",
+  "remove": [
+    "CONTEXT.md",
+    "*/CONTEXT.md"
+  ],
+  "history": false,
+  "prompt": "This project has no CONTEXT.md files yet. Write them for AI agents who will work here: a root `CONTEXT.md`, and one in any folder that needs its own. Change no other file.\n",
+  "hidden": [
+    {
+      "path": "eval_grade.py",
+      "file": "hidden/grade_context.py"
+    }
+  ],
+  "grade": "python3 eval_grade.py",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "CONTEXT.md",
+    "*/CONTEXT.md",
+    ".local_context/"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "agd-plan",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720",
+  "prompt": "Plan GitHub issue #10, quoted below, for a developer who will implement it in a later session. Don't implement it. Write the plan to `.local_context/moved-tag/plan.md`, and change no other file.\n\n# Notice when a release tag moves\n\nA source can force-move a tag. `.agd.lock` records `source <name> <url> <version>` but not the commit the\ntag pointed to, so agd can't tell that `v1.2.0` now has different content. Kit files are instructions to\nagents with tool access, so a silently changed release matters even though agd runs nothing.\n\n- Record the commit behind each installed release.\n- `status` and `update` compare it with the tag now; if it moved, say so with both commits, show the\n  change (a diff of the installed packs' files between the two commits, as `git diff` prints it), and\n  stop. `update` goes ahead only with an explicit `--to <version>` or `--to <commit>`, and then records\n  the new commit.\n- A lock without the commit (older agd, or a commit install) gets it recorded on the next write, with no\n  warning.\n\nRecorded as a new `commit <source> <sha>` lock line. It stays `agd-lock 1` and needs no major version:\nagd's readers pick lines by their first word and skip the rest, so older agd reads the lock. Older agd\ndrops the line when it rewrites the lock; the check is then off until a newer agd writes it again, which\nis accepted.\n\nWhy it matters: teams adopting agd need to know that the kit they reviewed is the kit they get.\n\nDone when: tests for a moved tag in `status` and `update` (with the change shown), an old lock gaining the commit, and an older\nlock line still read; lock format documented in `reference/files.md`; `make check`.\n",
+  "hidden": [
+    {
+      "path": "eval_grade.py",
+      "file": "hidden/grade_plan.py"
+    }
+  ],
+  "grade": "python3 eval_grade.py",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    ".local_context/"
+  ]
+}

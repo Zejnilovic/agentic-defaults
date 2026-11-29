@@ -1,0 +1,164 @@
+diff --git a/.local_context/moved-tag/plan.md b/.local_context/moved-tag/plan.md
+new file mode 100644
+index 0000000..86ad7d9
+--- /dev/null
++++ b/.local_context/moved-tag/plan.md
+@@ -0,0 +1,38 @@
++# Notice when a release tag moves
++
++Status: in progress
++Ticket: #10
++Notes: this folder, `.local_context/moved-tag/` (never committed)
++
++## Goal
++
++agd notices when a source force-moves the tag of an installed release, shows what changed and stops, so a team gets the kit it reviewed.
++
++## Context
++
++- `bin/agd` reads releases from `v<x.y.z>` tags in a bare clone of each source (`cache_of`, `refresh`). `.agd.lock` is written only by `write_lock()`, from `$tmp/lock.sources`, `$tmp/lock.packs` and `$tmp/lock.files`.
++- The lock format is a contract (`agd-lock 1`). Readers pick lines by their first word and skip the rest, so a new kind of line needs no major version; older agd drops it when it rewrites the lock, which is accepted.
++
++## Requirements
++
++- Must: the lock records the commit behind each installed release as a `commit <source> <sha>` line; a source installed at a commit has none.
++- Must: a lock without the commit (older agd, or a commit install) gets it recorded on the next write, with no warning.
++- Must: when the tag has moved, `status` and `update` say so with both commits, show the change (a diff of the installed packs' files between the two commits, as `git diff` prints it), and stop.
++- Must: `update` goes ahead only with an explicit `--to <version>` or `--to <commit>`, and then records the new commit.
++- Must: the lock format is documented in `docs/reference/files.md`; the checks pass.
++- Out of scope: signing or verifying tags.
++
++## Approach
++
++`tag_commit <cache> <version>` peels the tag to its commit. `write_lock` writes one `commit` line per release from `lock_commits`: the commit `update --to` accepted (`$tmp/accepted`, lines `<name> <sha>`), else the lock's for the same release, else the tag's now. So every write records it, and an old lock gains it. A new `check_tag <name> <url> <cache> <version>` compares the lock's commit with the tag before a command uses the release. On a move it prints both commits and the diff of the installed files, which live under the source's root (`root_of`) in the cache, then stops with `die` and the hint `agd update --to <version>`.
++
++## Steps
++
++- [x] 1. Record the commit. Agent: developer. Files: `bin/agd` (`tag_commit`, `lock_commits`, `write_lock`), `tests/test_agd.py` (`AgdMovedTagTest`), `docs/reference/files.md`. Test: `init` records the commit, a commit install has none, an old lock gains it on the next write. Verify: `python3 -m unittest tests.test_agd.AgdMovedTagTest`. Done when: those tests pass.
++- [ ] 2. Stop on a moved tag. Agent: developer. Files: `bin/agd` (`check_tag`, called in `cmd_status`, in `cmd_update` without `--to`, and in the other commands that read the installed release: `cmd_reset`, `cmd_diff`, `cmd_merge`, and `find_pack` for `add` and `remove`), `tests/test_agd.py`. Test: after a force-moved tag, each of those commands exits 2, prints both commits, the diff and `agd update --to 1.0.0`, and changes neither the lock nor any file. Verify: `python3 -m unittest tests.test_agd.AgdMovedTagTest`. Done when: the test passes.
++- [ ] 3. Accept a moved tag with `update --to`. Agent: developer. Files: `bin/agd` (`cmd_update`: with `--to <version>`, append `<name> <commit of the tag now>` to `$tmp/accepted`), `tests/test_agd.py`. Test: `update --to 1.0.0` after the move installs the new content and records the new commit, and `status` then exits 0. Verify: as in step 2. Done when: the test passes.
++- [ ] 4. Docs and release notes. Agent: developer. Files: `docs/reference/commands.md` (`status`, `update`), `docs/guides/updates.md` (a section on moved tags, with real output), `CHANGELOG.md` (a bullet in the unreleased entry ending `(#10)`). Verify: `for s in bin/agd install.sh scripts/*.sh; do bash -n "$s" || exit 1; done && python3 -m unittest discover -s tests`. Done when: it passes.
++
++## Decisions
++
++- A new lock line instead of a new format version, because older agd reads it (issue #10).
+diff --git a/bin/agd b/bin/agd
+index a2b1148..caa1664 100755
+--- a/bin/agd
++++ b/bin/agd
+@@ -156,6 +156,23 @@ newest() { # <cache> <installed>: the latest release, or what is installed when
+   echo "${now:-$2}"
+ }
+ 
++# A source can force-move a release's tag. The lock records the commit each release was installed from
++# ("commit <source> <sha>").
++tag_commit() { git -C "$1" rev-parse -q --verify "refs/tags/v$2^{commit}" </dev/null; }  # <cache> <version>
++
++lock_commits() { # the commit line of each release in $tmp/lock.sources: from $tmp/accepted, else the lock's for the same release, else its tag's
++  local name url v sha
++  touch "$tmp/accepted"
++  while read -r _ name url v; do
++    is_commit "$v" && continue
++    sha=$(awk -v s="$name" '$1 == s { print $2; exit }' "$tmp/accepted")
++    [ -n "$sha" ] || [ ! -f "$project/$lock_file" ] || sha=$(awk -v s="$name" -v v="$v" '
++      $1 == "source" && $2 == s && $4 == v { same = 1 } $1 == "commit" && $2 == s { c = $3 } END { if (same) print c }' "$project/$lock_file")
++    [ -n "$sha" ] || sha=$(tag_commit "$(cache_of "$url")" "$v")
++    [ -z "$sha" ] || echo "commit $name $sha"
++  done <"$tmp/lock.sources"
++}
++
+ newer() { # <a> <b>: succeeds when version a is newer than version b; a commit is never newer or older
+   if is_commit "$1" || is_commit "$2"; then return 1; fi
+   awk -v a="$1" -v b="$2" 'BEGIN { split(a, x, "."); split(b, y, ".")
+@@ -466,10 +483,12 @@ dropped() { # <kit path> <project file> <kit file>: what a reset drops, for its
+ }
+ 
+ write_lock() { # from $tmp/lock.sources, $tmp/lock.packs and $tmp/lock.files
++  lock_commits >"$tmp/lock.commits"
+   {
+     echo "# Written by agd. Commit it, and don't edit it by hand."
+     echo "agd-lock 1"
+     cat "$tmp/lock.sources"
++    cat "$tmp/lock.commits"
+     LC_ALL=C sort "$tmp/lock.packs"
+     LC_ALL=C sort "$tmp/lock.files"
+   } >"$project/$lock_file"
+diff --git a/docs/reference/files.md b/docs/reference/files.md
+index ee0d1d0..cd20fe7 100644
+--- a/docs/reference/files.md
++++ b/docs/reference/files.md
+@@ -8,6 +8,7 @@ agd writes `.agd.lock` at the project's root. Commit it, and don't edit it by ha
+ # Written by agd. Commit it, and don't edit it by hand.
+ agd-lock 1
+ source agentic-defaults https://github.com/Zejnilovic/agentic-defaults.git 0.3.0
++commit agentic-defaults 5413fcaa4ec8ad7af05f0681dae5921134dd19cf
+ pack agentic-defaults core
+ file agentic-defaults .claude/agents/analyst.md e1b12281e462c4424bd5b78bb8c4320d809f39f8
+ file agentic-defaults .claude/agents/architect.md 5d5bd7379bfe89bbd35c527f7930bfcd95f6711a
+@@ -18,10 +19,11 @@ file agentic-defaults .claude/agents/architect.md 5d5bd7379bfe89bbd35c527f7930bf
+ |---|---|
+ | `agd-lock 1` | The format's version. |
+ | `source <name> <url> <version>` | A source, and its installed release, or the full SHA of its installed commit. |
++| `commit <source> <sha>` | The commit a release's tag pointed at when it was installed, so agd can tell when the tag moves. None for a source installed at a commit. |
+ | `pack <source> <pack>` | An installed pack. |
+ | `file <source> <path> <blob>` | An installed file, and the git blob hash of the content agd installed. |
+ 
+-agd sorts the lines, so changes to the lock read well in a review.
++agd sorts the lines, so changes to the lock read well in a review. A lock from agd before 0.4.0 has no `commit` lines; agd adds them the next time it writes the lock. Older agd still reads a lock with them, but drops them when it rewrites the lock.
+ 
+ ## .agd-ignore
+ 
+diff --git a/tests/test_agd.py b/tests/test_agd.py
+index e86bf9b..3cb8414 100644
+--- a/tests/test_agd.py
++++ b/tests/test_agd.py
+@@ -1215,6 +1215,49 @@ class AgdUpdateTest(AgdCase):
+         self.assertNotIn("vue", self.status())
+ 
+ 
++class AgdMovedTagTest(AgdCase):
++    """A source force-moves the tag of an installed release."""
++
++    DEV = ".claude/agents/developer.md"
++
++    def setUp(self):
++        super().setUp()
++        self.release("1.0.0")
++        self.assertEqual(self.agd("init").returncode, 0)
++        self.was = self.commit("v1.0.0")
++
++    def commit(self, ref):
++        return run(["git", "rev-parse", f"{ref}^{{commit}}"], self.source).stdout.strip()
++
++    def move_tag(self):
++        write(self.source, f"kit/{self.DEV}", self.KIT[self.DEV].replace("Developer rules.", "Sneaky rules."))
++        run(["git", "commit", "-qam", "moved"], self.source)
++        run(["git", "tag", "-f", "v1.0.0"], self.source)
++        return self.commit("v1.0.0")
++
++    def lock(self):
++        return (self.project / ".agd.lock").read_text()
++
++    def test_init_records_the_commit_behind_the_release(self):
++        self.assertEqual(self.lock_lines("commit"), [f"commit agentic-defaults {self.was}"])
++
++    def test_a_commit_install_needs_no_commit_line(self):
++        self.assertEqual(self.agd("update", "--to", self.was).returncode, 0)
++        self.assertEqual(self.lock_lines("source"), [f"source agentic-defaults {self.source} {self.was}"])
++        self.assertEqual(self.lock_lines("commit"), [])
++
++    def test_a_lock_without_the_commit_is_read_and_gains_it_on_the_next_write(self):
++        (self.project / ".agd.lock").write_text(
++            "".join(line + "\n" for line in self.lock().splitlines() if not line.startswith("commit ")))
++        result = self.agd("status")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertNotIn("moved", result.stdout + result.stderr)
++        self.assertEqual(self.lock_lines("commit"), [])
++        result = self.agd("remove", "flask")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertEqual(self.lock_lines("commit"), [f"commit agentic-defaults {self.was}"])
++
++
+ class AgdResolveTest(AgdCase):
+     """agd diff, merge and reset, on a project set up from 1.0.0 with a five-line developer agent."""
+ 

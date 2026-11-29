@@ -1,0 +1,53 @@
+{
+  "id": "agd-skill-folder",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "a2228312450df19c6ca7272774c85d4387a6c991",
+  "prompt": "Install a kit's skill folder whole or not at all.\n\nWhen a project already has a file in one of a kit's skill folders, agd skips that one file and installs the rest of the folder, so the project's skill and the kit's mix. agd also writes through a skill folder that is a symbolic link, for example into another tool's skills.\n\nMust:\n- `init`, `add` and `update` leave a kit skill folder (one with a `SKILL.md`) out entirely when the project already has any file in it, and report each of that folder's kit files as taken, the way agd reports other taken files (a `taken <path>` line each, and the taken count).\n- agd writes nothing through a linked skill folder.\n- A file in such a folder that `.agd-ignore` lists doesn't count: the rest of the folder still installs.\n- A project file in a kit folder without a `SKILL.md` is still one taken path, as now.\n- `update` keeps a taken folder out, and leaves out a new skill the project already has.\n- A folder that agd already manages part of (its files are in the lock) keeps updating file by file.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "3651cf7c066c6a5fb747b68e0b100acf65c71100"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdSkillFolderTest",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "3651cf7c066c6a5fb747b68e0b100acf65c71100",
+    "done": [],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

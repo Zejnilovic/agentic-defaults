@@ -1,0 +1,21 @@
+{
+  "id": "agd-review",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "2440c1ad66fcabed670eb3cdca9f4bd5bdd120a7",
+  "change": "changes/review-uninstall.patch",
+  "prompt": "Review the uncommitted change in this working tree before I commit it. It implements GitHub issue #11, quoted below.\n\nWrite each real problem you find to `REVIEW.md`: one line per problem, starting with `- ` and naming `file:line`. Change no other file.\n\n# `agd uninstall`: remove everything agd installed\n\n`agd source remove` removes one source; there is no way to take agd out of a project in one step.\n\n`agd uninstall [--yes]` removes every source:\n\n- Lists what it will do first: files to delete (unchanged kit files), files you changed, and `.agd.lock`.\n- Unchanged kit files are deleted, and folders left empty by that, as `source remove` does.\n- For each changed file, asks: delete, or keep as yours (default: keep). In a terminal one question per\n  file, with an \"all\" answer; without a terminal it stops unless `--yes`, which keeps every changed file.\n  Deleting a changed file deletes the project's text, so it never happens without an answer.\n- Removes `.agd.lock` at the end. Leaves `.agd-ignore` (the project wrote it) and the cache.\n- Prints a summary: deleted, kept, and that the change is in the working tree to review and commit.\n\nSame rules as `reset`: asks first, `--yes` without a terminal, writes nothing before the answers.\n\nDone when: tests for unchanged, changed-and-kept, changed-and-deleted, `--yes`, no terminal, several\nsources; docs in the commands reference; `make check`.\n",
+  "hidden": [
+    {
+      "path": "eval_grade.py",
+      "file": "hidden/grade_review.py"
+    }
+  ],
+  "grade": "python3 eval_grade.py",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "REVIEW.md",
+    ".local_context/"
+  ]
+}

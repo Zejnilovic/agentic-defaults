@@ -1,0 +1,66 @@
+{
+  "id": "agd-latest",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "3651cf7c066c6a5fb747b68e0b100acf65c71100",
+  "prompt": "Add `--latest`, for sources that don't tag releases.\n\nSome teams work from their newest commit and never tag a release, so `agd update` never moves them. `init`, `adopt` and `update` take `--latest`: the newest commit on the source's default branch. It is recorded as a commit install, with the commit's full SHA in the source's `source` line of `.agd.lock`, as `@<commit>` installs are, so it needs no new lock line and no tracking state. `agd check --latest` doesn't require a release tag.\n\nThe tests check this:\n- `agd init --latest` installs the newest commit on the default branch, also when that is past the newest release, records its full SHA, and prints it as other commit installs do (`commit <first 7 characters>`). `agd adopt --latest` records the newest commit the same way.\n- `agd init` on a source with no release tags stops with exit code 2, and the error names `--latest`.\n- `agd update --latest` moves to the newest commit and treats edited files as any update does (`updated` and `edited` lines, the project's edits kept).\n- A plain `agd status` or `agd update` doesn't move a commit install. When the default branch has a newer commit, both exit 0 and print a line containing `agd update --latest` (followed by the source's name when the project has several sources), and `agd status --check` still exits 0. At the newest commit, neither mentions `--latest`.\n- With several sources, `agd update --latest` without a name stops with exit code 2, changes nothing, and its error gives an example naming the source that was added last (the last `source` line in `.agd.lock`), such as `--latest team-kit`. `agd update --latest <name>` moves only that source, and an unknown name stops with exit code 2. A source name after `agd update` without `--latest` stops with exit code 2.\n- It follows a renamed default branch: after the source renames `main` to `trunk` and commits there, `agd update --latest` moves to that commit.\n- With `--offline`, `--latest` takes the newest commit already in the cache and fetches nothing.\n- These stop with exit code 2 and write nothing: `init <source>@<commit> --latest` and `adopt <source>@<commit> --latest` (the error contains `@`), `update --latest --to <commit>` (the error contains `--to`), and `--latest` with any command but init, adopt, update and check, such as `status --latest` or `add core --latest` (the error contains `--latest works only`).\n- Tab completion: `agd __complete init --`, `agd __complete adopt --` and `agd __complete update --` offer `--latest`; `agd __complete update --latest \"\"` offers the project's source names, and `agd __complete update \"\"` doesn't.\n- `agd check <folder> --latest` on a source without a release tag exits 0 and prints its `No problems` line.\n\nDone when: tests for the above; `--latest` in the usage text, `docs/reference/commands.md` and the updates guide; a changelog bullet.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "d292572f074d19bd5cc42ec5b616645068e6746e"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdLatestTest tests.test_agd.AgdCheckTest.test_latest_checks_a_source_without_a_release_tag",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "d292572f074d19bd5cc42ec5b616645068e6746e",
+    "done": [
+      {
+        "path": "bin/agd",
+        "added": "^#.*--latest"
+      },
+      {
+        "path": "docs/reference/commands.md",
+        "added": "--latest"
+      },
+      {
+        "path": "docs/guides/updates.md",
+        "added": "--latest"
+      },
+      {
+        "path": "CHANGELOG.md"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

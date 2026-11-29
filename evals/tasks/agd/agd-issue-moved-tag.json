@@ -1,0 +1,62 @@
+{
+  "id": "agd-issue-moved-tag",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720",
+  "prompt": "Implement this GitHub issue (#10):\n\n# Notice when a release tag moves\n\nA source can force-move a tag. `.agd.lock` records `source <name> <url> <version>` but not the commit the\ntag pointed to, so agd can't tell that `v1.2.0` now has different content. Kit files are instructions to\nagents with tool access, so a silently changed release matters even though agd runs nothing.\n\n- Record the commit behind each installed release.\n- `status` and `update` compare it with the tag now; if it moved, say so with both commits, show the\n  change (a diff of the installed packs' files between the two commits, as `git diff` prints it), and\n  stop. `update` goes ahead only with an explicit `--to <version>` or `--to <commit>`, and then records\n  the new commit.\n- A lock without the commit (older agd, or a commit install) gets it recorded on the next write, with no\n  warning.\n\nRecorded as a new `commit <source> <sha>` lock line. It stays `agd-lock 1` and needs no major version:\nagd's readers pick lines by their first word and skip the rest, so older agd reads the lock. Older agd\ndrops the line when it rewrites the lock; the check is then off until a newer agd writes it again, which\nis accepted.\n\nWhy it matters: teams adopting agd need to know that the kit they reviewed is the kit they get.\n\nDone when: tests for a moved tag in `status` and `update` (with the change shown), an old lock gaining the commit, and an older\nlock line still read; lock format documented in `reference/files.md`; `make check`.\n",
+  "hidden": [
+    {
+      "path": "tests/eval_agd.py",
+      "file": "hidden/eval_agd.py"
+    },
+    {
+      "path": "tests/test_eval_issue.py",
+      "file": "hidden/test_issue_moved_tag.py"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_eval_issue",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "fe00672f4c762ff3db2a4eb0468b82981ff0b6ab",
+    "done": [
+      {
+        "path": "docs/reference/files.md",
+        "added": "\\bcommit\\b"
+      }
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ]
+  }
+}

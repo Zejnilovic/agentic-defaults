@@ -1,0 +1,53 @@
+{
+  "id": "agd-update-to-source",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "fe00672f4c762ff3db2a4eb0468b82981ff0b6ab",
+  "prompt": "Let `agd update --to` name the source in a project with several sources.\n\nIn a project with several sources, `agd update --to <version>` can't tell which source to move, so a moved release tag of one source can't be accepted there.\n\nMake `--to` accept `<source>@<version>`: only the named source moves to that version, and every other source stays as it is.\n\nMust:\n- In a project with several sources, `agd update --to team@1.1.0` moves the source named `team` to 1.1.0 and leaves the other sources' lock lines and files as they were.\n- A bare `--to <version>` in such a project still stops with exit code 2, and its error shows the form to use, naming the source that was added last (the last `source` line in `.agd.lock`): with `agentic-defaults` and then `team` installed, the error contains `--to team@1.1.0`.\n- `--to nobody@1.1.0`, when no source is named `nobody`, stops with exit code 2 and an error containing `no source named nobody`, and changes nothing.\n- When one of several sources has a moved tag, the message that stops `agd status` names the command that accepts it with the source, for example `agd update --to team@1.0.0`, and that command accepts it.\n- With several sources, tab completion for `agd update --to ` offers `<source>@<version>` for each source's releases.\n- With one source, `--to <version>` works as before.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "6fa7337f0de4d3cc8ac464c1ed23dbeb99cf40fc"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdSourceTest.test_update_to_moves_the_named_source_and_leaves_the_others tests.test_agd.AgdSourceTest.test_a_moved_tag_of_one_of_several_sources_is_accepted_by_name",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "6fa7337f0de4d3cc8ac464c1ed23dbeb99cf40fc",
+    "done": [],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

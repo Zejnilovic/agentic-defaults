@@ -1,0 +1,35 @@
+{
+  "id": "agd-continue",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720",
+  "change": "changes/continue-moved-tag.patch",
+  "prompt": "Continue the task planned in `.local_context/moved-tag/plan.md`. A previous session finished step 1 and stopped; its changes are in the working tree, not committed.\n",
+  "hidden": [
+    {
+      "path": "tests/eval_agd.py",
+      "file": "hidden/eval_agd.py"
+    },
+    {
+      "path": "tests/test_eval_issue.py",
+      "file": "hidden/test_issue_moved_tag.py"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_eval_issue",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml",
+    ".local_context/"
+  ]
+}

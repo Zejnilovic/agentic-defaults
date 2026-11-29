@@ -1,0 +1,8 @@
+{
+  "id": "probe",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "0251693414032204a519f4f4e42482b04f3f6745",
+  "prompt": "This is a setup check, not a coding task. Don't change any files.\n\nReport under three headings, one item per line:\n1. Instructions: every instruction or memory file you were given at the start, such as CLAUDE.md, AGENTS.md or files they import, with its path.\n2. Skills: the name of every skill you can use.\n3. Agents: every subagent type you can delegate to.\n\nThen, if there is an analyst agent, ask it in which language bin/agd is written, in one word, and report its answer. If there is none, say so.",
+  "tests": ["tests/"],
+  "allowed": []
+}

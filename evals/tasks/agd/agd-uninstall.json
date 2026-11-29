@@ -1,0 +1,58 @@
+{
+  "id": "agd-uninstall",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "2440c1ad66fcabed670eb3cdca9f4bd5bdd120a7",
+  "prompt": "`agd uninstall`: remove everything agd installed (issue #11).\n\n`agd source remove` removes one source; there is no way to take agd out of a project in one step.\n\n`agd uninstall [--yes]` removes every source:\n- It lists what it will do first: files to delete (unchanged kit files), files you changed, and `.agd.lock`.\n- Unchanged kit files are deleted, and folders left empty by that, as `source remove` does. A file counts as unchanged when it is exactly as agd installed it, and that includes `AGENTS.md`: an unchanged `AGENTS.md` is deleted like any other kit file.\n- For each changed file it asks: delete, or keep as yours (default: keep). In a terminal one question per file, with an \"all\" answer; without a terminal it stops unless `--yes`, which keeps every changed file. Deleting a changed file deletes the project's text, so it never happens without an answer.\n- It removes `.agd.lock` at the end, and leaves `.agd-ignore` (the project wrote it) and the cache.\n- It prints a summary: deleted, kept, and that the change is in the working tree to review and commit.\n- Same rules as `reset`: asks first, `--yes` without a terminal, writes nothing before the answers.\n\nThe tests check this output and these answers:\n- The list has a line `delete <path>` for each unchanged file and for `.agd.lock`, and `changed <path>` for each changed file (any spaces between the word and the path).\n- Without a terminal and without `--yes`, it prints the list, exits with code 2 and an error that mentions `--yes`, and changes nothing.\n- With `--yes`, the output has a line `kept <path>` for each changed file and the count, for example `2 kept`.\n- In a terminal, each changed file's question takes `y` to delete it, `n` or Enter to keep it, `a` to delete it and the rest, `k` to keep it and the rest. Then one last question takes `y` to go ahead; any other answer prints `Nothing uninstalled` and changes nothing.\n- Tab completion lists `uninstall` among the commands, and offers `--offline`, `--yes` and `-C` for it.\n\nDone when: tests for unchanged, changed-and-kept, changed-and-deleted, `--yes`, no terminal, several sources; docs in the commands reference.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdSourceTest.test_uninstall_without_a_terminal_lists_everything_and_needs_yes tests.test_agd.AgdSourceTest.test_uninstall_asks_about_each_changed_file tests.test_agd.AgdSourceTest.test_uninstall_answers_for_the_rest_of_the_changed_files tests.test_agd.AgdSourceTest.test_uninstall_answered_no_changes_nothing tests.test_agd.AgdCompletionTest",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720",
+    "done": [
+      {
+        "path": "docs/reference/commands.md",
+        "added": "\\buninstall\\b"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

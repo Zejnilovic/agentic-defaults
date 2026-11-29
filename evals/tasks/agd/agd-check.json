@@ -1,0 +1,62 @@
+{
+  "id": "agd-check",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "6fa7337f0de4d3cc8ac464c1ed23dbeb99cf40fc",
+  "prompt": "`agd check`: validate a kit before releasing it (issue #8).\n\nKit authors have no way to know a kit is valid until a project fails to install it. agentic-defaults carries its own `scripts/check.py` for this; every other kit would have to write one again.\n\n`agd check [<folder>]` (default: the current folder) checks a source checkout, read-only, and prints one line per problem; it exits 1 when there is an error:\n- `packs.txt` parses: `pack` lines, indented paths under a pack, known top-level lines (an unknown one is a warning: it may be for a newer agd, or a typo).\n- Every path in a pack exists under the root; a path ending in `/` is a folder.\n- No file is in two packs; files in no pack are listed as a warning (they aren't installed).\n- `requires` names a pack of this source, or `<source>:<pack>` (not checked further: the other source may not be at hand).\n- No `requires` cycle.\n- No path agd refuses (spaces, quotes, backslashes).\n- At least one `v<major.minor.patch>` tag; the working tree's `min-agd` isn't newer than this agd.\n\nIt checks the working tree, not a tag, so it runs before tagging. It uses the same parsing as installs, so check and install never disagree. It fetches nothing and writes nothing, not even agd's cache folder.\n\nThe tests check this:\n- Each problem is one line starting with `error` or `warning` and spaces. A problem on a line of `packs.txt` names it as `packs.txt:<line>: `, for example `error    packs.txt:3: ...`.\n- Each of these gives exactly one `error` line, and exit code 1: a path that doesn't exist (naming the path); a folder listed without its `/` (naming the path and saying `folder`); a file listed with a `/` (naming it as written); a file in two packs (naming the file and both packs); a `requires` that names no pack (naming it); a `requires` cycle (saying `cycle`); a path line before any `pack` line; a `pack` line that doesn't parse, such as `pack flask needs core`; a pack defined twice (on the second definition's line, naming the pack); a file under a listed folder whose name has a space (naming the file); a `min-agd` newer than this agd (naming that version); no release tag (containing `v<major.minor.patch>`).\n- Warnings don't fail the check (exit 0): an unknown top-level line (with its line, such as `packs.txt:13: future-line`), a file in the kit folder that is in no pack (naming it), and a pack with no files (naming the pack). A `requires` of another source's pack, such as `other-source:core`, is neither.\n- A clean source exits 0 and prints `No problems: 3 packs, 9 files.`, in the singular `1 pack, 1 file`.\n- With `root .` in `packs.txt`, files outside the packs, such as `README.md`, are not warnings: they stay out on purpose.\n- A folder that isn't a git repository stops with exit code 2 and an error containing `isn't a git repository`.\n\nDone when: tests for each problem and for a clean kit; docs in `docs/sources.md` and `docs/reference/commands.md`; a changelog bullet.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "bb25d701c3a5209d0ed6b42c5e841e5dc56ea46a"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdCheckTest",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "bb25d701c3a5209d0ed6b42c5e841e5dc56ea46a",
+    "done": [
+      {
+        "path": "docs/sources.md",
+        "added": "\\bcheck\\b"
+      },
+      {
+        "path": "docs/reference/commands.md",
+        "added": "\\bcheck\\b"
+      },
+      {
+        "path": "CHANGELOG.md"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

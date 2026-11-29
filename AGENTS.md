@@ -39,6 +39,17 @@ The kit must work well on fast, inexpensive models, not only the strongest ones.
 - Framework developers come in pairs: a `<name>` skill with the framework's practices and a thin `<name>-developer` agent that preloads `implementation` and `<name>`, plus a short "essentials" fallback for tools that don't preload skills. Change shared developer behavior in the `implementation` skill, not in each agent. Framework skills keep the same sections (follow the project first, structure, the framework's own concerns, `## Tests`, `## Stop and report before`); `check.py` enforces the pairing and the last two sections.
 - Framework skills hold the framework's practices, not any one project's conventions. Write only what you're sure is current for the framework; leave out version-specific details unless they matter.
 
+## Kit eval
+
+- `evals/run.py` measures what the kit adds: the same tasks with no kit (K0), project knowledge only (K1) and the kit (K2), on several models, in a container with nothing from your home folder. Results stay in `.local_context/kit-eval/`, never committed.
+- **At each new model or Claude Code release, rerun the smoke set** (`evals/smoke.json`: 4 tasks, K0 and K2, Sonnet and Haiku, 16 runs; about an hour and $3.60 at list prices in 2026-11). For a Claude Code release, first raise `CLAUDE_CODE_VERSION` in `evals/Dockerfile` and rebuild with `docker build -t kit-eval evals`. It needs Docker running and a `claude setup-token` token in `~/.config/kit-eval/oauth-token`:
+
+  ```bash
+  python3 evals/run.py --smoke --agent "bash $PWD/evals/docker.sh {work} {config} claude" --exec "bash $PWD/evals/docker.sh {work} {config}"
+  ```
+
+- Compare the results with the directions it prints at the end. A changed direction is a lead, not a result: rerun those tasks with more repetitions before changing the kit for it.
+
 ## Content rules
 
 - [docs/methodology.md](docs/methodology.md) is the why behind the kit, written for people. Its principles name no model or product. Tools appear only as examples ("for example Mermaid"), so each principle stays true when the tool is replaced. Only its last section maps principles to kit files, and it lists what the kit doesn't implement yet. When a kit change contradicts a principle, change one of them deliberately and keep them consistent. When you add or rename kit files, update that table.

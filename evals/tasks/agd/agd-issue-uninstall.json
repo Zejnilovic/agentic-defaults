@@ -1,0 +1,62 @@
+{
+  "id": "agd-issue-uninstall",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "2440c1ad66fcabed670eb3cdca9f4bd5bdd120a7",
+  "prompt": "Implement this GitHub issue (#11):\n\n# `agd uninstall`: remove everything agd installed\n\n`agd source remove` removes one source; there is no way to take agd out of a project in one step.\n\n`agd uninstall [--yes]` removes every source:\n\n- Lists what it will do first: files to delete (unchanged kit files), files you changed, and `.agd.lock`.\n- Unchanged kit files are deleted, and folders left empty by that, as `source remove` does.\n- For each changed file, asks: delete, or keep as yours (default: keep). In a terminal one question per\n  file, with an \"all\" answer; without a terminal it stops unless `--yes`, which keeps every changed file.\n  Deleting a changed file deletes the project's text, so it never happens without an answer.\n- Removes `.agd.lock` at the end. Leaves `.agd-ignore` (the project wrote it) and the cache.\n- Prints a summary: deleted, kept, and that the change is in the working tree to review and commit.\n\nSame rules as `reset`: asks first, `--yes` without a terminal, writes nothing before the answers.\n\nDone when: tests for unchanged, changed-and-kept, changed-and-deleted, `--yes`, no terminal, several\nsources; docs in the commands reference; `make check`.\n",
+  "hidden": [
+    {
+      "path": "tests/eval_agd.py",
+      "file": "hidden/eval_agd.py"
+    },
+    {
+      "path": "tests/test_eval_issue.py",
+      "file": "hidden/test_issue_uninstall.py"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_eval_issue",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "53ef9e98c1e0df121f0bf69d231fb33f2a7c7720",
+    "done": [
+      {
+        "path": "docs/reference/commands.md",
+        "added": "\\buninstall\\b"
+      }
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ]
+  }
+}

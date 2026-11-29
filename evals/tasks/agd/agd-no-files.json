@@ -1,0 +1,53 @@
+{
+  "id": "agd-no-files",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "1b11413de0a6350bccec28f3142b715eac5179a3",
+  "prompt": "Stop installs that have no files to install.\n\nA repository in another layout, such as skills in `skills/<name>/SKILL.md`, has no `kit/` folder or `packs.txt` that lists files. `agd init` on it prints \"Installed ... 0 files\" and writes a lock, which looks like success but installs nothing.\n\nMust:\n- `agd init` from a release or from a commit stops with exit code 2 when the chosen packs have no files to install. It writes nothing (no lock, no files) and prints an error containing `no files to install` that mentions `kit/` and `packs.txt`, so the user knows what a source needs.\n- Adding such a source to a project that already has one (`agd init <source>`) stops the same way and leaves the project as it was.\n- The same when the pack named with `--with` lists no files. A pack with no files of its own that requires other packs still installs what they hold.\n- A release whose files are all ignored or already taken still installs, as now, and reports `0 files` with how many are taken and ignored.\n- `agd check` reports a source in which no pack lists a file as one error line with the message right after `error` and its spaces, `error    no pack lists a file, so installs stop` (no `packs.txt:` before the message), and exits 1.\n- `agd check` on a source whose `packs.txt` names a root folder that doesn't exist reports one error containing `<root>/ doesn't exist`, for example `nowhere/ doesn't exist`, not one error per pack.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "a2228312450df19c6ca7272774c85d4387a6c991"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.AgdAnySourceTest.test_init_stops_on_a_release_with_no_files_to_install tests.test_agd.AgdAnySourceTest.test_init_stops_on_a_commit_with_no_files_to_install tests.test_agd.AgdAnySourceTest.test_init_stops_on_packs_that_list_no_files tests.test_agd.AgdAnySourceTest.test_adding_a_source_with_no_files_leaves_the_project_as_it_was tests.test_agd.AgdAnySourceTest.test_init_stops_when_the_named_pack_has_no_files tests.test_agd.AgdAnySourceTest.test_a_pack_with_no_files_installs_what_it_requires tests.test_agd.AgdAnySourceTest.test_a_release_whose_files_are_all_ignored_or_taken_still_installs tests.test_agd.AgdCheckTest.test_a_source_with_no_files_to_install_fails_the_check tests.test_agd.AgdCheckTest.test_a_missing_root_is_one_error",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "a2228312450df19c6ca7272774c85d4387a6c991",
+    "done": [],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

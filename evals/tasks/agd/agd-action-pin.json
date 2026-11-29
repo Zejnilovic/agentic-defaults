@@ -1,0 +1,65 @@
+{
+  "id": "agd-action-pin",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "ae1122b565e2227cff8a75c699140d638b7e27b9",
+  "prompt": "Have the Release workflow move Zejnilovic/agd-action to each new agd.\n\nagd-action is a GitHub Action that runs one pinned agd release. Its `agd-release` file has two lines, `version <x.y.z>` and `sha256 <checksum of that release's plain agd>`, and its `CHANGELOG.md` has entries like agd's: a `## <version> (unreleased)` or `## <version> (<YYYY-MM-DD>)` heading, a blank line, bullets. Today someone moves it by hand after each agd release.\n\nAdd `scripts/action_pin.sh <agd-action folder> <agd version> <sha256>`, which the Release workflow runs on a clone of agd-action after the release. The workflow then pushes the change to agd-action with an `AGD_ACTION_TOKEN` secret and starts agd-action's Release workflow, except on an agd major, which it skips with a warning: a new action major is released by hand.\n\nThe tests run the script on a temporary folder, not the workflow, and check this:\n- It rewrites `agd-release` as exactly the lines `version <new>` and `sha256 <sum>`, and prints the action version to release, alone on stdout.\n- An agd patch (pinned 0.5.2, new 0.5.3) is an action patch: from the last release, the first dated heading (`## 1.0.0 (2026-11-20)`), to 1.0.1. An agd minor (0.6.0) is an action minor: 1.1.0.\n- With no unreleased entry, it adds one right before the first `## ` heading: `## <version> (unreleased)`, a blank line, the bullet `- Runs [agd <new>](https://github.com/Zejnilovic/agd/releases/tag/v<new>).`, a blank line. The rest of the file stays as it was.\n- An existing `## <x.y.z> (unreleased)` entry keeps its bullets, and the new bullet goes first, right after the heading's blank line. The heading rises to the computed version when that is higher (1.0.1 with an agd minor becomes 1.1.0); a higher version stays (1.1.0 with an agd patch). Before the first release, when the file has `## 1.0.0 (unreleased)` and no dated heading, the entry keeps its version.\n- An agd major (pinned 0.5.2, new 1.0.0) changes nothing, exits 3, and says on stderr `agd 1.0.0 is a new major version`.\n- The version already pinned changes nothing, prints nothing on stdout, says `already runs agd <version>` on stderr, and exits 0.\n- A version that isn't `x.y.z`, or a checksum that isn't 64 lowercase hex characters, exits 2 and changes nothing.\n\nDone when: tests for the above, and the Release workflow runs the script, pushes the change and starts agd-action's release.",
+  "hidden": [
+    {
+      "path": "tests/test_agd.py",
+      "commit": "0956420478a163551b5fc0c0064fe552dd4f3331"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_agd.ActionPinTest",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml",
+    ".github/workflows/",
+    "AGENTS.md"
+  ],
+  "quality": {
+    "real": "0956420478a163551b5fc0c0064fe552dd4f3331",
+    "done": [
+      {
+        "path": ".github/workflows/release.yml",
+        "added": "action_pin\\.sh"
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "added": "\\bpush\\b"
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "added": "workflow run|dispatches"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ],
+    "conventions": [
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ]
+  }
+}

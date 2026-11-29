@@ -1,0 +1,66 @@
+{
+  "id": "agd-issue-check",
+  "repo": "https://github.com/Zejnilovic/agd.git",
+  "start": "6fa7337f0de4d3cc8ac464c1ed23dbeb99cf40fc",
+  "prompt": "Implement this GitHub issue (#8):\n\n# `agd check`: validate a kit before releasing it\n\nKit authors have no way to know a kit is valid until a project fails to install it. agentic-defaults\ncarries its own `scripts/check.py` (15K) for this; every other kit would have to write one again.\n\n`agd check [<folder>]` (default: the current folder) checks a source checkout, read-only, and prints one\nline per problem; exits 1 when there is any:\n\n- `packs.txt` parses: `pack` lines, indented paths under a pack, known top-level lines (an unknown one is\n  a warning: it may be for a newer agd, or a typo).\n- Every path in a pack exists under the root; a path ending in `/` is a folder.\n- No file is in two packs; files in no pack are listed as a warning (they aren't installed).\n- `requires` names a pack of this source, or `<source>:<pack>` (not checked further: the other source may\n  not be at hand).\n- No `requires` cycle.\n- No path agd refuses (spaces, quotes, backslashes).\n- At least one `v<major.minor.patch>` tag; the working tree's `min-agd` isn't newer than this agd.\n\nIt checks the working tree, not a tag, so it runs before tagging. It uses the same parsing as `load()`, so\ncheck and install never disagree. Nothing is fetched.\n\nDone when: tests for each problem and for a clean kit; agentic-defaults' check of `packs.txt` could call\nit (its own issue there); docs in `sources.md` and the commands reference; `make check`.\n",
+  "hidden": [
+    {
+      "path": "tests/eval_agd.py",
+      "file": "hidden/eval_agd.py"
+    },
+    {
+      "path": "tests/test_eval_issue.py",
+      "file": "hidden/test_issue_check.py"
+    }
+  ],
+  "check": "for s in bin/agd install.sh scripts/*.sh; do bash -n \"$s\" || exit 1; done && python3 -m unittest discover -s tests",
+  "grade": "python3 -m unittest tests.test_eval_issue",
+  "tests": [
+    "tests/"
+  ],
+  "allowed": [
+    "bin/",
+    "tests/",
+    "docs/",
+    "scripts/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "VERSION",
+    "SECURITY.md",
+    "mkdocs.yml"
+  ],
+  "quality": {
+    "real": "bb25d701c3a5209d0ed6b42c5e841e5dc56ea46a",
+    "done": [
+      {
+        "path": "docs/sources.md",
+        "added": "\\bcheck\\b"
+      },
+      {
+        "path": "docs/reference/commands.md",
+        "added": "\\bcheck\\b"
+      }
+    ],
+    "conventions": [
+      {
+        "path": "CHANGELOG.md"
+      },
+      {
+        "path": "tests/test_agd.py",
+        "added": "^\\s*def test"
+      }
+    ],
+    "shell": [
+      "bin/agd",
+      "install.sh",
+      "scripts/*.sh"
+    ],
+    "code": [
+      "bin/",
+      "scripts/",
+      "install.sh",
+      ".github/"
+    ]
+  }
+}
