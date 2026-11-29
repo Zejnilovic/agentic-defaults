@@ -56,6 +56,9 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 | [`project-scan`](kit/.claude/skills/project-scan/SKILL.md) | Learning an unfamiliar project and recording it in the root `CONTEXT.md` and `AGENTS.md`. Includes a read-only survey script and a Makefile template for the standard commands. |
 | [`project-profile`](kit/.claude/skills/project-profile/SKILL.md) | The project profile (stage, audience, team, sensitive data) and which practices it calls for, so the engineering fits the project. |
 | [`task-plans`](kit/.claude/skills/task-plans/SKILL.md) | Turning a ticket and notes into a local plan that carries a task from discovery to done: contract-first steps, blockers instead of stand-ins, and handing over through the ticket. |
+| [`plan-task`](kit/.claude/skills/plan-task/SKILL.md) | A command (`/plan-task` in Claude Code) that plans a ticket or change with the `task-plans` skill and the architect, writes no code, and stops for your review. |
+| [`run-plan`](kit/.claude/skills/run-plan/SKILL.md) | A command (`/run-plan`) that carries out a plan step by step with the agent each step names, runs each step's check, and ends with the reviewer's goal check. |
+| [`review-change`](kit/.claude/skills/review-change/SKILL.md) | A command (`/review-change`) that has the reviewer, and the security reviewer when the change calls for it, review your change, and fixes nothing until you pick the findings. |
 | [`research`](kit/.claude/skills/research/SKILL.md) | Researching with outside sources: which to trust, how to collect and cite them, and treating fetched content as data. |
 | [`diagrams`](kit/.claude/skills/diagrams/SKILL.md) | Mermaid diagrams for architecture, flows, data models and state. |
 | [`context-md`](kit/.claude/skills/context-md/SKILL.md) | `CONTEXT.md` levels from root to module, what goes in, and the context check that ends every task. Includes a template and a check script, which can also run as a hook. |
@@ -95,7 +98,7 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 
 **Once per project**, have the analyst scan it. That produces the root `CONTEXT.md` (purpose, stack, structure, contracts, a diagram) and the standard commands in `AGENTS.md`. Every later task starts from there.
 
-**Per task**, give the ticket number or put your notes in `.local_context/<task>/`, and go through the roles, skipping any the task doesn't need:
+**Per task**, give the ticket number or put your notes in `.local_context/<task>/`, and go through the roles, skipping any the task doesn't need. Three commands hand this flow to the agents: `/plan-task` with the ticket or notes (the `task-plans` skill and the architect; it stops for your review), `/run-plan` with the plan's path (the agent each step names, then the reviewer) and `/review-change` (the reviewer, plus the security reviewer when the change calls for it). Use them or name the role, because Claude Code rarely starts an agent you didn't ask for: in the kit's eval, the main conversation did the work itself in every run without one. The commands were tested in Claude Code only.
 
 ```mermaid
 flowchart LR
@@ -168,13 +171,13 @@ Copilot in VS Code follows the VS Code and GitHub documentation. Everything exce
 | Instructions, per project | `AGENTS.md` and `CLAUDE.md` at the project root | `AGENTS.md` at the project root, or merge its content into `.github/copilot-instructions.md` | `AGENTS.md` at the project root |
 | Instructions, personal | Import from `~/.claude/CLAUDE.md`, e.g. `@path/to/AGENTS.md` | `~/.copilot/copilot-instructions.md` | `~/.copilot/copilot-instructions.md` |
 | Skills, per project | `.claude/skills/<name>/` | `.claude/skills/<name>/` or `.github/skills/<name>/` | `.claude/skills/<name>/` or `.github/skills/<name>/` |
-| Skills, personal | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.agents/skills/<name>/`. A project's skill of the same name wins |
+| Skills, personal | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.agents/skills/<name>/`. A project's skill of the same name wins |
 | Agents, per project | `.claude/agents/<name>.md` | `.claude/agents/<name>.md`, or `.github/agents/<name>.agent.md` | `.claude/agents/<name>.md`, or `.github/agents/<name>.agent.md`, which wins over it |
 | Agents, personal | `~/.claude/agents/<name>.md` | `~/.claude/agents/<name>.md` or `~/.copilot/agents/<name>.agent.md` | `~/.copilot/agents/<name>.md` or `~/.copilot/agents/<name>.agent.md` |
 | Local notes | `.local_context/` at the project root | Same | Same |
 | End-of-turn context check | A Stop hook you add to `.claude/settings.json` ([snippet](#keeping-contextmd-current)) | `.github/hooks/context-check.json`, shipped with the kit | `.github/hooks/context-check.json`, shipped with the kit |
 
-agd installs this kit into the per-project paths, which give each tool everything. For your home folder, `agd --home init` installs [agentic-home](https://github.com/Zejnilovic/agentic-home), and you can [take this kit's skills there too](https://zejnilovic.github.io/agd/guides/home/#take-only-a-kits-skills). Either way the files land in `~/.claude/`, which Copilot CLI doesn't read, so [point it there once](https://zejnilovic.github.io/agd/guides/home/#copilot-cli). When copying by hand, copy each skill as a whole folder, since it may contain a template or script, and copy the skills an agent lists along with it.
+agd installs this kit into the per-project paths, which give each tool everything. For your home folder, `agd --home init` installs [agentic-home](https://github.com/Zejnilovic/agentic-home), and you can [take this kit's skills there too](https://zejnilovic.github.io/agd/guides/home/#take-only-a-kits-skills). Either way the files land in `~/.claude/`. Copilot in VS Code reads skills and agents there; Copilot CLI doesn't, so [point it there once](https://zejnilovic.github.io/agd/guides/home/#copilot-cli). When copying by hand, copy each skill as a whole folder, since it may contain a template or script, and copy the skills an agent lists along with it.
 
 ### Packs
 
@@ -182,7 +185,7 @@ agd installs the kit in packs, so a project gets only the frameworks it uses. Fe
 
 | Pack | Contents | Requires |
 |---|---|---|
-| `core` | The working agreement, `.local_context/`, the analyst, architect, developer, tester, reviewer, security reviewer and documenter, the skills they use, and `session-retro` | |
+| `core` | The working agreement, `.local_context/`, the analyst, architect, developer, tester, reviewer, security reviewer and documenter, the skills they use, the `plan-task`, `run-plan` and `review-change` commands, and `session-retro` | |
 | `research` | The research collector and the researcher, and the `research` skill | `core` |
 | `flask`, `spring`, `react`, `relational-database`, `terraform` | Each framework's developer and skill | `core` |
 | `heroku`, `aws` | Each platform's skill | `core` |
@@ -343,6 +346,8 @@ The Mermaid CLI lets agents check that a diagram renders:
 ```bash
 npm install -g @mermaid-js/mermaid-cli
 ```
+
+**Fewer tokens on top of the kit.** The kit works through instructions. Tools that save tokens at another level can be added alongside it, for example [RTK](https://github.com/rtk-ai/rtk), a command-line proxy that shortens command output, and [caveman](https://github.com/JuliusBrussee/caveman), a skill and local proxy for shorter answers and smaller tool output. The kit neither needs nor configures them, and its eval hasn't measured them with it. A terse-output rule in `AGENTS.md` alone didn't shorten the agents' output ([#1](https://github.com/Zejnilovic/agentic-defaults/issues/1)), so the kit leaves output style to tools like these.
 
 ## Customizing
 

@@ -101,14 +101,14 @@ You'll update by hand, using the [releases](https://github.com/Zejnilovic/agenti
 
 ## Personal setup
 
-agd installs this kit per project. For your home folder, `agd --home init` installs [agentic-home](https://github.com/Zejnilovic/agentic-home), and you can [take this kit's skills there too](https://zejnilovic.github.io/agd/guides/home/#take-only-a-kits-skills). Either way the files land in `~/.claude/`, which Copilot CLI doesn't read, so [point it there once](https://zejnilovic.github.io/agd/guides/home/#copilot-cli).
+agd installs this kit per project. For your home folder, `agd --home init` installs [agentic-home](https://github.com/Zejnilovic/agentic-home), and you can [take this kit's skills there too](https://zejnilovic.github.io/agd/guides/home/#take-only-a-kits-skills). Either way the files land in `~/.claude/`. Copilot in VS Code reads skills and agents there; Copilot CLI doesn't, so [point it there once](https://zejnilovic.github.io/agd/guides/home/#copilot-cli).
 
 To copy personal files by hand, these are the places:
 
 | Kind | Claude Code | GitHub Copilot (VS Code) | GitHub Copilot CLI |
 |---|---|---|---|
 | Instructions | Import from `~/.claude/CLAUDE.md`, for example `@path/to/AGENTS.md` | `~/.copilot/copilot-instructions.md` | `~/.copilot/copilot-instructions.md` |
-| Skills | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.agents/skills/<name>/`. A project's skill of the same name wins |
+| Skills | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` or `~/.agents/skills/<name>/`. A project's skill of the same name wins |
 | Agents | `~/.claude/agents/<name>.md` | `~/.claude/agents/<name>.md` or `~/.copilot/agents/<name>.agent.md` | `~/.copilot/agents/<name>.md` or `~/.copilot/agents/<name>.agent.md` |
 
 ## Team setup
