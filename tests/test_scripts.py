@@ -626,6 +626,24 @@ class CheckAgentsTest(CheckCopyCase):
         self.assert_fails("developer.md: no 'include-custom-instructions: true'")
 
 
+class CheckFrontmatterTest(CheckCopyCase):
+    def test_colon_and_space_in_an_unquoted_value_fails(self):
+        skill = "kit/.claude/skills/tdd/SKILL.md"
+        write(self.root, skill, self.read(skill).replace("description: ", 'description: Titles like "x"): ', 1))
+        self.assert_fails("tdd/SKILL.md: description has a colon followed by a space")
+
+    def test_comment_or_indicator_in_an_unquoted_value_fails(self):
+        agent = "kit/.claude/agents/developer.md"
+        write(self.root, agent, self.read(agent).replace("description: ", "description: [draft] Use it #now ", 1))
+        self.assert_fails("developer.md: description has ' #'", "developer.md: description starts with '['")
+
+    def test_quoted_value_passes(self):
+        skill = "kit/.claude/skills/tdd/SKILL.md"
+        write(self.root, skill, re.sub(r"(?m)^description: .*$", 'description: "Quoted: fine. Use when asked."', self.read(skill), count=1))
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+
 class CheckBudgetTest(CheckCopyCase):
     def test_only_the_kit_part_of_the_agreement_counts(self):
         agreement, filler = "kit/AGENTS.md", " word" * 200 + "\n"

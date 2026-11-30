@@ -49,7 +49,23 @@ def frontmatter(path):
             key, _, value = line.partition(":")
             key = key.strip()
             fields[key] = value.strip() or []
+            for misread in yaml_misreads(value.strip()):
+                problems.append(f"{rel(path)}: {key} {misread}; YAML misreads that, so reword it or quote the whole value")
     return fields, text
+
+
+def yaml_misreads(value):
+    """What YAML would misread in an unquoted frontmatter value."""
+    if not value or value[0] in "\"'|>":
+        return []
+    found = []
+    if ": " in value or value.endswith(":"):
+        found.append("has a colon followed by a space")
+    if " #" in value:
+        found.append("has ' #', a comment")
+    if value[0] in "[]{},&*!%@`#":
+        found.append(f"starts with '{value[0]}'")
+    return found
 
 
 def skill_mentions(text):
