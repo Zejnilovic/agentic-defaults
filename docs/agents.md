@@ -16,6 +16,7 @@ Agents are roles: who does the work. Each one returns its result to you, or to t
 | [`research-collector`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/agents/research-collector.md) | Gathers sources on a question into notes, for the researcher or a person. Doesn't judge. | Research notes | Everyday |
 | [`researcher`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/agents/researcher.md) | Answers a question that needs outside knowledge: options, a recommendation, confidence and sources. | Research notes | Strong |
 | [`architect`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/agents/architect.md) | Designs the approach, contract first, writes steps, diagrams and decisions into the plan, and decides blockers. | Plans and design docs | Strong |
+| [`ux-designer`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/agents/ux-designer.md) | Designs how people use a new page, form, flow or command (the flow, each state, the exact wording) before the architect plans it, and reviews changes users see or type, running a changed CLI's help and errors as a script would. In the [`ux` pack](packs.md). | Plans | Strong |
 
 ## Build
 

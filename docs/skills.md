@@ -20,9 +20,9 @@ Skills are practices: how the work is done. They load only when a task needs the
 | Skill | Use it for |
 |---|---|
 | [`task-plans`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/task-plans/SKILL.md) | Turning a ticket and notes into a local plan that carries a task from discovery to done: contract-first steps, blockers instead of stand-ins, and handing over through the ticket. |
-| [`plan-task`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/plan-task/SKILL.md) | A command (`/plan-task` in Claude Code) that plans a ticket or change with the `task-plans` skill and the architect, writes no code, and stops for your review. |
+| [`plan-task`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/plan-task/SKILL.md) | A command (`/plan-task` in Claude Code) that plans a ticket or change with the `task-plans` skill, the UX designer for what users will see or type, and the architect, writes no code, and stops for your review. |
 | [`run-plan`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/run-plan/SKILL.md) | A command (`/run-plan`) that carries out a plan step by step with the agent each step names, runs each step's check, and ends with the reviewer's goal check. |
-| [`review-change`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/review-change/SKILL.md) | A command (`/review-change`) that has the reviewer, and the security reviewer when the change calls for it, review your change, and fixes nothing until you pick the findings. |
+| [`review-change`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/review-change/SKILL.md) | A command (`/review-change`) that has the reviewer, and the security reviewer and UX designer when the change calls for them, review your change, and fixes nothing until you pick the findings. |
 | [`diagrams`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/diagrams/SKILL.md) | Mermaid diagrams for architecture, flows, data models and state. |
 
 ## Everyday practice
@@ -34,6 +34,15 @@ Skills are practices: how the work is done. They load only when a task needs the
 | [`debugging`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/debugging/SKILL.md) | Finding the root cause before fixing, with a rule for when to stop guessing. |
 | [`commits-and-prs`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/commits-and-prs/SKILL.md) | Splitting work into commits, writing messages, and preparing and describing pull requests. Includes git safety rules for agents. |
 | [`session-retro`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/session-retro/SKILL.md) | On request, an evaluation of how a session went, with a verdict by fixed rules you confirm and the kit file behind each problem, ready to send back with [`agd feedback`](feedback.md). |
+
+## Interfaces
+
+The [`ux` pack](packs.md)'s practices for what people see and type. The [UX designer](agents.md#plan-and-design) designs and reviews with them, and every developer follows them when building a page or a command.
+
+| Skill | Use it for |
+|---|---|
+| [`web-ux`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/web-ux/SKILL.md) | Web interfaces in any framework: flows, loading, empty and error states, forms and validation, error messages and wording, destructive actions, accessibility to WCAG 2.2 AA, and tests by role. |
+| [`cli-ux`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/cli-ux/SKILL.md) | Command-line interfaces: flags and help, output for people and for scripts, errors and exit codes, color and terminals, prompts and confirmations, configuration, compatibility, and tests through the entry point. |
 
 ## Frameworks
 

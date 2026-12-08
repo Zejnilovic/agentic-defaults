@@ -34,6 +34,11 @@ pack research requires core
   .claude/agents/researcher.md
   .claude/skills/research/
 
+pack ux requires core
+  .claude/agents/ux-designer.md
+  .claude/skills/cli-ux/
+  .claude/skills/web-ux/
+
 pack flask requires core
   .claude/agents/flask-developer.md
   .claude/skills/flask/

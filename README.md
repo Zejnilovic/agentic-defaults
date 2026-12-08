@@ -56,9 +56,9 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 | [`project-scan`](kit/.claude/skills/project-scan/SKILL.md) | Learning an unfamiliar project and recording it in the root `CONTEXT.md` and `AGENTS.md`. Includes a read-only survey script and a Makefile template for the standard commands. |
 | [`project-profile`](kit/.claude/skills/project-profile/SKILL.md) | The project profile (stage, audience, team, sensitive data) and which practices it calls for, so the engineering fits the project. |
 | [`task-plans`](kit/.claude/skills/task-plans/SKILL.md) | Turning a ticket and notes into a local plan that carries a task from discovery to done: contract-first steps, blockers instead of stand-ins, and handing over through the ticket. |
-| [`plan-task`](kit/.claude/skills/plan-task/SKILL.md) | A command (`/plan-task` in Claude Code) that plans a ticket or change with the `task-plans` skill and the architect, writes no code, and stops for your review. |
+| [`plan-task`](kit/.claude/skills/plan-task/SKILL.md) | A command (`/plan-task` in Claude Code) that plans a ticket or change with the `task-plans` skill, the UX designer for what users will see or type, and the architect, writes no code, and stops for your review. |
 | [`run-plan`](kit/.claude/skills/run-plan/SKILL.md) | A command (`/run-plan`) that carries out a plan step by step with the agent each step names, runs each step's check, and ends with the reviewer's goal check. |
-| [`review-change`](kit/.claude/skills/review-change/SKILL.md) | A command (`/review-change`) that has the reviewer, and the security reviewer when the change calls for it, review your change, and fixes nothing until you pick the findings. |
+| [`review-change`](kit/.claude/skills/review-change/SKILL.md) | A command (`/review-change`) that has the reviewer, and the security reviewer and UX designer when the change calls for them, review your change, and fixes nothing until you pick the findings. |
 | [`research`](kit/.claude/skills/research/SKILL.md) | Researching with outside sources: which to trust, how to collect and cite them, and treating fetched content as data. |
 | [`diagrams`](kit/.claude/skills/diagrams/SKILL.md) | Mermaid diagrams for architecture, flows, data models and state. |
 | [`context-md`](kit/.claude/skills/context-md/SKILL.md) | `CONTEXT.md` levels from root to module, what goes in, and the context check that ends every task. Includes a template and a check script, which can also run as a hook. |
@@ -67,6 +67,8 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 | [`debugging`](kit/.claude/skills/debugging/SKILL.md) | Finding the root cause before fixing, with a rule for when to stop guessing. |
 | [`commits-and-prs`](kit/.claude/skills/commits-and-prs/SKILL.md) | Splitting work into commits, writing messages, and preparing and describing pull requests. Includes git safety rules for agents. |
 | [`implementation`](kit/.claude/skills/implementation/SKILL.md) | The shared working rules of all developer agents: deliver fully, contracts first, handle unplanned problems and walls, tests that break, dependencies, when to stop, what to report. |
+| [`web-ux`](kit/.claude/skills/web-ux/SKILL.md) | Web interfaces in any framework: flows, loading, empty and error states, forms and validation, error messages and wording, destructive actions, accessibility to WCAG 2.2 AA, and tests by role. |
+| [`cli-ux`](kit/.claude/skills/cli-ux/SKILL.md) | Command-line interfaces: flags and help, output for people and for scripts, errors and exit codes, color and terminals, prompts and confirmations, configuration, compatibility, and tests through the entry point. |
 | [`flask`](kit/.claude/skills/flask/SKILL.md) | Python and Flask: app factory, validation, record-level access checks, SQLAlchemy sessions and N+1, background work, pytest. |
 | [`spring`](kit/.claude/skills/spring/SKILL.md) | Java and Spring Boot: DTOs, Bean Validation, Spring Security, `@Transactional` pitfalls, JPA fetching, MockMvc and Testcontainers. |
 | [`react`](kit/.claude/skills/react/SKILL.md) | React: reuse what exists, all four data states, state and effects, forms, accessibility, security, React Testing Library. |
@@ -83,6 +85,7 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 | [`research-collector`](kit/.claude/agents/research-collector.md) | Gathers sources on a question into notes, for the researcher or a person. Doesn't judge. | Research notes | Everyday |
 | [`researcher`](kit/.claude/agents/researcher.md) | Answers a question that needs outside knowledge: options, a recommendation, confidence and sources. | Research notes | Strong |
 | [`architect`](kit/.claude/agents/architect.md) | Designs the approach, contract first, writes steps, diagrams and decisions into the plan, and decides blockers. | Plans and design docs | Strong |
+| [`ux-designer`](kit/.claude/agents/ux-designer.md) | Designs how people use a new page, form, flow or command (the flow, each state, the exact wording) before the architect plans it, and reviews changes users see or type, running a changed CLI's help and errors as a script would. | Plans | Strong |
 | [`relational-database-developer`](kit/.claude/agents/relational-database-developer.md) | Schema changes, migrations, indexes, queries and data fixes, with strict stop rules for anything irreversible. | Migrations, queries, tests | Everyday |
 | [`terraform-developer`](kit/.claude/agents/terraform-developer.md) | Terraform, OpenTofu and Terragrunt modules and units, checked with plans. Never applies: hands you the command. | Infrastructure code, tests, docs | Everyday |
 | [`flask-developer`](kit/.claude/agents/flask-developer.md) | Python Flask endpoints, services, jobs and integrations. | Server code, tests, docs | Everyday |
@@ -98,7 +101,7 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 
 **Once per project**, have the analyst scan it. That produces the root `CONTEXT.md` (purpose, stack, structure, contracts, a diagram) and the standard commands in `AGENTS.md`. Every later task starts from there.
 
-**Per task**, give the ticket number or put your notes in `.local_context/<task>/`, and go through the roles, skipping any the task doesn't need. Three commands hand this flow to the agents: `/plan-task` with the ticket or notes (the `task-plans` skill and the architect; it stops for your review), `/run-plan` with the plan's path (the agent each step names, then the reviewer) and `/review-change` (the reviewer, plus the security reviewer when the change calls for it). Use them or name the role, because Claude Code rarely starts an agent you didn't ask for: in the kit's eval, the main conversation did the work itself in every run without one. The commands were tested in Claude Code only.
+**Per task**, give the ticket number or put your notes in `.local_context/<task>/`, and go through the roles, skipping any the task doesn't need. Three commands hand this flow to the agents: `/plan-task` with the ticket or notes (the `task-plans` skill, the UX designer when users will see or type something new, and the architect; it stops for your review), `/run-plan` with the plan's path (the agent each step names, then the reviewer) and `/review-change` (the reviewer, plus the security reviewer and the UX designer when the change calls for them). Use them or name the role, because Claude Code rarely starts an agent you didn't ask for: in the kit's eval, the main conversation did the work itself in every run without one. The commands were tested in Claude Code only.
 
 ```mermaid
 flowchart LR
@@ -116,11 +119,12 @@ flowchart LR
 
 1. **Analyst** fetches the ticket, reads your notes and the code, and writes the plan's Goal, Context, Requirements and Open questions.
 2. **Researcher**, only when the design depends on outside facts such as a library choice or an API. The **research collector** can gather the sources first, on an everyday model.
-3. **Architect** answers the open questions, designs the approach and writes the Steps. When the work crosses a boundary, step 1 changes only the contract.
-4. **Developers** implement one or a few steps at a time, each finished with the context check. Each step names its agent, in the order contract, database, backend, frontend: "relational-database-developer: implement step 2 of `.local_context/csv-export/plan.md`." All developers share the `implementation` skill's rules, and each framework developer adds its framework's skill. When a step hits a wall, the developer records it as a blocker and stops, and the architect or you decide how to continue.
-5. **Tester** fills the gaps in coverage.
-6. **Reviewer** checks the result against the plan. Add the **security reviewer** when the change touches authentication, permissions, untrusted input, secrets, cryptography or dependencies; the reviewer tells you when.
-7. **Documenter** moves what lasts into `CONTEXT.md` and decision records, drafts an outcome for the ticket, and deletes the plan.
+3. **UX designer**, only when users will see or type something new, such as a page, a form or a command. It writes the flow, each state and the exact wording into the plan, with Musts that tests can check.
+4. **Architect** answers the open questions, designs the approach and writes the Steps. When the work crosses a boundary, step 1 changes only the contract.
+5. **Developers** implement one or a few steps at a time, each finished with the context check. Each step names its agent, in the order contract, database, backend, frontend: "relational-database-developer: implement step 2 of `.local_context/csv-export/plan.md`." All developers share the `implementation` skill's rules, and each framework developer adds its framework's skill. When a step hits a wall, the developer records it as a blocker and stops, and the architect or you decide how to continue.
+6. **Tester** fills the gaps in coverage.
+7. **Reviewer** checks the result against the plan. Add the **security reviewer** when the change touches authentication, permissions, untrusted input, secrets, cryptography or dependencies, and the **UX designer** when it changes what users see or type; the reviewer tells you when.
+8. **Documenter** moves what lasts into `CONTEXT.md` and decision records, drafts an outcome for the ticket, and deletes the plan.
 
 To hand a task to someone else mid-way, ask the documenter to draft a ticket update from the plan.
 
@@ -139,7 +143,7 @@ Small changes need none of this: the working agreement and skills cover a normal
 **Model tiers.** "Strong" means your best reasoning model; "everyday" means a fast, inexpensive one.
 
 - **Claude Code** reads each agent's `model` field: `sonnet` for strong roles and `haiku` for everyday ones. Change it to suit you; `inherit` uses the conversation's model.
-- **Copilot (VS Code)** doesn't read `model` from `.claude/agents` files, so an agent uses whichever model is selected in the chat. Use your everyday model by default and switch to a strong one for the architect and reviewers. To pin a model, copy the agent to `.github/agents/<name>.agent.md` and set `model` to a name from Copilot's model picker.
+- **Copilot (VS Code)** doesn't read `model` from `.claude/agents` files, so an agent uses whichever model is selected in the chat. Use your everyday model by default and switch to a strong one for the architect, the reviewers and the UX designer. To pin a model, copy the agent to `.github/agents/<name>.agent.md` and set `model` to a name from Copilot's model picker.
 - **Copilot CLI** reads `model` from `.claude/agents` files, but doesn't recognize `haiku` or `sonnet`. Called as a subagent, such an agent fails with `Model 'haiku' is not available`, and the main conversation then does the work itself or retries on another model. Started with `--agent`, it warns and uses the session's model. So change the lines to `inherit`, which both tools read, though Claude Code then uses the conversation's model too:
 
   ```bash
@@ -187,6 +191,7 @@ agd installs the kit in packs, so a project gets only the frameworks it uses. Fe
 |---|---|---|
 | `core` | The working agreement, `.local_context/`, the analyst, architect, developer, tester, reviewer, security reviewer and documenter, the skills they use, the `plan-task`, `run-plan` and `review-change` commands, and `session-retro` | |
 | `research` | The research collector and the researcher, and the `research` skill | `core` |
+| `ux` | The UX designer and the `web-ux` and `cli-ux` skills | `core` |
 | `flask`, `spring`, `react`, `relational-database`, `terraform` | Each framework's developer and skill | `core` |
 | `heroku`, `aws` | Each platform's skill | `core` |
 | `copilot-hook` | The end-of-turn context check for Copilot | `core` |

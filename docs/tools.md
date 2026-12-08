@@ -30,7 +30,7 @@ Copilot in VS Code follows the VS Code and GitHub documentation. Everything exce
 
 === "GitHub Copilot"
 
-    Copilot in VS Code doesn't read `model` from `.claude/agents` files, so an agent uses whichever model is selected in the chat. Use your everyday model by default and switch to a strong one for the architect and reviewers.
+    Copilot in VS Code doesn't read `model` from `.claude/agents` files, so an agent uses whichever model is selected in the chat. Use your everyday model by default and switch to a strong one for the architect, the reviewers and the UX designer.
 
     To pin a model, copy the agent to `.github/agents/<name>.agent.md` and set `model` to a name from Copilot's model picker.
 
