@@ -51,6 +51,7 @@ Each framework skill pairs with a developer agent of the same name.
 | Skill | Use it for |
 |---|---|
 | [`flask`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/flask/SKILL.md) | Python and Flask: app factory, validation, record-level access checks, SQLAlchemy sessions and N+1, background work, pytest. |
+| [`django`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/django/SKILL.md) | Server-rendered Django: thin views, models and migrations as one edit, query counts, forms and record-level access checks, templates, uploads, the admin, commands, and tests with Django's client or pytest-django. |
 | [`spring`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/spring/SKILL.md) | Java and Spring Boot: DTOs, Bean Validation, Spring Security, `@Transactional` pitfalls, JPA fetching, MockMvc and Testcontainers. |
 | [`react`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/react/SKILL.md) | React: reuse what exists, all four data states, state and effects, forms, accessibility, security, React Testing Library. |
 | [`relational-database`](https://github.com/Zejnilovic/agentic-defaults/blob/master/kit/.claude/skills/relational-database/SKILL.md) | PostgreSQL, MySQL, SQLite: expand-then-contract migrations, Alembic, Flyway and Liquibase traps, engine-specific locking, strict stop rules. |

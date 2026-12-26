@@ -70,6 +70,7 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 | [`web-ux`](kit/.claude/skills/web-ux/SKILL.md) | Web interfaces in any framework: flows, loading, empty and error states, forms and validation, error messages and wording, destructive actions, accessibility to WCAG 2.2 AA, and tests by role. |
 | [`cli-ux`](kit/.claude/skills/cli-ux/SKILL.md) | Command-line interfaces: flags and help, output for people and for scripts, errors and exit codes, color and terminals, prompts and confirmations, configuration, compatibility, and tests through the entry point. |
 | [`flask`](kit/.claude/skills/flask/SKILL.md) | Python and Flask: app factory, validation, record-level access checks, SQLAlchemy sessions and N+1, background work, pytest. |
+| [`django`](kit/.claude/skills/django/SKILL.md) | Server-rendered Django: thin views, models and migrations as one edit, query counts, forms and record-level access checks, templates, uploads, the admin, commands, and tests with Django's client or pytest-django. |
 | [`spring`](kit/.claude/skills/spring/SKILL.md) | Java and Spring Boot: DTOs, Bean Validation, Spring Security, `@Transactional` pitfalls, JPA fetching, MockMvc and Testcontainers. |
 | [`react`](kit/.claude/skills/react/SKILL.md) | React: reuse what exists, all four data states, state and effects, forms, accessibility, security, React Testing Library. |
 | [`relational-database`](kit/.claude/skills/relational-database/SKILL.md) | PostgreSQL, MySQL, SQLite: expand-then-contract migrations, Alembic, Flyway and Liquibase traps, engine-specific locking, strict stop rules. |
@@ -89,6 +90,7 @@ Instructions, skills and agents are generic: nothing in them is about one projec
 | [`relational-database-developer`](kit/.claude/agents/relational-database-developer.md) | Schema changes, migrations, indexes, queries and data fixes, with strict stop rules for anything irreversible. | Migrations, queries, tests | Everyday |
 | [`terraform-developer`](kit/.claude/agents/terraform-developer.md) | Terraform, OpenTofu and Terragrunt modules and units, checked with plans. Never applies: hands you the command. | Infrastructure code, tests, docs | Everyday |
 | [`flask-developer`](kit/.claude/agents/flask-developer.md) | Python Flask endpoints, services, jobs and integrations. | Server code, tests, docs | Everyday |
+| [`django-developer`](kit/.claude/agents/django-developer.md) | Django models with their migrations, views, forms, templates, admin and management commands. | Server code, migrations, templates, tests, docs | Everyday |
 | [`spring-developer`](kit/.claude/agents/spring-developer.md) | Java Spring Boot controllers, services, repositories and configuration. | Server code, tests, docs | Everyday |
 | [`react-developer`](kit/.claude/agents/react-developer.md) | React pages, components, hooks, forms and API calls. | UI code, tests, docs | Everyday |
 | [`developer`](kit/.claude/agents/developer.md) | Anything no framework developer covers: scripts, tools, libraries, infrastructure, other stacks. | Code, tests, docs | Everyday |
@@ -192,11 +194,11 @@ agd installs the kit in packs, so a project gets only the frameworks it uses. Fe
 | `core` | The working agreement, `.local_context/`, the analyst, architect, developer, tester, reviewer, security reviewer and documenter, the skills they use, the `plan-task`, `run-plan` and `review-change` commands, and `session-retro` | |
 | `research` | The research collector and the researcher, and the `research` skill | `core` |
 | `ux` | The UX designer and the `web-ux` and `cli-ux` skills | `core` |
-| `flask`, `spring`, `react`, `relational-database`, `terraform` | Each framework's developer and skill | `core` |
+| `flask`, `django`, `spring`, `react`, `relational-database`, `terraform` | Each framework's developer and skill | `core` |
 | `heroku`, `aws` | Each platform's skill | `core` |
 | `copilot-hook` | The end-of-turn context check for Copilot | `core` |
 
-`agd add spring` and `agd remove spring` change a project's packs later; removing keeps the files you changed. A project scan proposes `agd remove` for each installed framework or platform pack the project doesn't use, and never runs it. To keep single files out, list them in `.agd-ignore` at the project root, and commit it:
+`agd add spring` and `agd remove spring` change a project's packs later; removing keeps the files you changed. A project scan proposes `agd remove` for each installed framework or platform pack the project doesn't use and `agd add` for a missing one it does, and never runs either. To keep single files out, list them in `.agd-ignore` at the project root, and commit it:
 
 ```text
 # We have our own documenter
@@ -359,7 +361,7 @@ npm install -g @mermaid-js/mermaid-cli
 - **Restrictions are instructions, not enforcement.** "Edits tests only" is written in the agent's text. To enforce it, add a `tools` list to the agent, for example `tools: Read, Grep, Glob, Bash` for a read-only reviewer. Claude Code uses these names directly, and VS Code maps them for files in `.claude/agents`. Check that the agent can still do its job afterwards. Kit updates keep the line, as they keep `model:`.
 - **`skills` in an agent's frontmatter** preloads those skills in Claude Code and Copilot CLI. Copilot in VS Code ignores the field and loads skills when they're relevant.
 - **`include-custom-instructions: true` in an agent's frontmatter** gives that agent `AGENTS.md` when it runs as a Copilot CLI subagent. Without it, the subagent has only its own file and the skills it lists. Claude Code's subagents read `AGENTS.md` either way, and it ignores the line. Keep the line in agents you add.
-- **Another framework** (FastAPI, Django, Angular, Vue and so on) is a pair: a `<framework>` skill and a `<framework>-developer` agent. Copy the closest existing pair, keep the skill's sections (follow the project first, structure, the framework's own concerns, tests, stop and report before), and keep `implementation` in the agent's `skills` list so it follows the shared rules. Project-specific conventions go in the area's `CONTEXT.md`, not in the skill.
+- **Another framework** (FastAPI, Rails, Angular, Vue and so on) is a pair: a `<framework>` skill and a `<framework>-developer` agent. Copy the closest existing pair, keep the skill's sections (follow the project first, structure, the framework's own concerns, tests, stop and report before), and keep `implementation` in the agent's `skills` list so it follows the shared rules. Project-specific conventions go in the area's `CONTEXT.md`, not in the skill.
 
 ## Feedback
 

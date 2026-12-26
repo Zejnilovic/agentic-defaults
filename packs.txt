@@ -43,6 +43,10 @@ pack flask requires core
   .claude/agents/flask-developer.md
   .claude/skills/flask/
 
+pack django requires core
+  .claude/agents/django-developer.md
+  .claude/skills/django/
+
 pack spring requires core
   .claude/agents/spring-developer.md
   .claude/skills/spring/

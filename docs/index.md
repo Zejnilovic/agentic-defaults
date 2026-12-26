@@ -58,7 +58,7 @@ agd init
 
     ---
 
-    Practices that load only when a task needs them: TDD, debugging, task plans, diagrams, project scans, and Flask, Spring, React and SQL.
+    Practices that load only when a task needs them: TDD, debugging, task plans, diagrams, project scans, and Flask, Django, Spring, React and SQL.
 
     [:octicons-arrow-right-24: Skills](skills.md)
 
@@ -74,7 +74,7 @@ agd init
 
     ---
 
-    Install in packs: a core, plus research and the Flask, Spring, React and database developers your project needs.
+    Install in packs: a core, plus research and the Flask, Django, Spring, React and database developers your project needs.
 
     [:octicons-arrow-right-24: Packs](packs.md)
 

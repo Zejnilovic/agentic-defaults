@@ -91,6 +91,11 @@ class ContextCheckTest(GitRepoCase):
         result = self.check("--strict")
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_a_tests_module_is_ignored(self):
+        write(self.root, "backend/api/tests.py", "changed\n")
+        result = self.check("--strict")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_housekeeping_files_are_ignored(self):
         for rel in [".gitignore", "LICENSE", "VERSION", "CHANGELOG", ".editorconfig"]:
             write(self.root, rel, "changed\n")
@@ -778,6 +783,14 @@ class SurveyTest(GitRepoCase):
     def test_says_when_no_packs_are_installed(self):
         write(self.root, "src/app.py", "x\n")
         self.assertIn("None: no .agd.lock", self.survey_section("Installed packs (.agd.lock)"))
+
+    def test_counts_a_tests_module_next_to_the_code(self):
+        write(self.root, "shop/models.py", "x\n")
+        write(self.root, "shop/tests.py", "x\n")
+        write(self.root, "shop/contests.py", "x\n")
+        tests = self.survey_section("Tests")
+        self.assertIn("1 test files", tests)
+        self.assertIn("- shop (1)", tests)
 
     def test_reports_missing_standard_commands(self):
         write(self.root, "Makefile", "test:\n\tpytest\nlint:\n\truff .\n")

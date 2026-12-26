@@ -12,6 +12,7 @@ The kit comes in packs, so a project gets only the frameworks it uses. Fewer age
 | `research` | The research collector and the researcher, and the `research` skill | `core` |
 | `ux` | The [UX designer](agents.md#plan-and-design) and the [`web-ux` and `cli-ux`](skills.md#interfaces) skills, for projects with web pages or a command-line interface | `core` |
 | `flask` | The Flask developer and the `flask` skill | `core` |
+| `django` | The Django developer, who also does its models and migrations, and the `django` skill | `core` |
 | `spring` | The Spring developer and the `spring` skill | `core` |
 | `react` | The React developer and the `react` skill | `core` |
 | `relational-database` | The relational database developer and the `relational-database` skill | `core` |
@@ -30,6 +31,6 @@ The exact file list is in [`packs.txt`](https://github.com/Zejnilovic/agentic-de
 agd init --with flask,react
 ```
 
-Installed everything? A [project scan](project.md) proposes `agd remove <pack>` for each framework or platform pack the project doesn't use, and never runs it.
+Installed everything? A [project scan](project.md) proposes `agd remove <pack>` for each framework or platform pack the project doesn't use, and `agd add <pack>` for a missing one it does. It never runs either.
 
 Adding or removing packs later, and keeping single files out, are covered in [agd's documentation](https://zejnilovic.github.io/agd).

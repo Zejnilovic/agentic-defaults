@@ -62,5 +62,5 @@ The [releases](https://github.com/Zejnilovic/agentic-defaults/releases) list wha
 **`include-custom-instructions: true` in an agent's frontmatter**
 :   Gives that agent `AGENTS.md` when it runs as a Copilot CLI subagent. Without it, the subagent has only its own file and the skills it lists. Claude Code's subagents read `AGENTS.md` either way, and it ignores the line. Keep the line in agents you add.
 
-**Another framework** (FastAPI, Django, Angular, Vue and so on)
+**Another framework** (FastAPI, Rails, Angular, Vue and so on)
 :   Is a pair: a `<framework>` skill and a `<framework>-developer` agent. Copy the closest existing pair, keep the skill's sections (follow the project first, structure, the framework's own concerns, tests, stop and report before), and keep `implementation` in the agent's `skills` list so it follows the shared rules. Project-specific conventions go in the area's `CONTEXT.md`, not in the skill.
